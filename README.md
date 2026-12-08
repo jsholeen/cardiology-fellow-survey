@@ -8,8 +8,8 @@ A national cross-sectional study using a one-time, anonymous web questionnaire f
 | A | Eligibility, demographics and baseline health (Q1–6) |
 | B | Fellowship and work environment (Q7–17) |
 | C | Lifestyle and personal habits (Q18–29) |
-| D | WHO-5, plus exploratory wellbeing and functioning items (Q30–35) |
-| D (continued) | Validated secondary measures (PROMIS Global Health v1.2, single-item burnout), plus Q36 |
+| D | WHO-5, exploratory wellbeing and functioning items, and lifestyle sustainability (Q30–36) |
+| D (continued) | Validated secondary measures (PROMIS Global Health v1.2, single-item burnout) |
 | E | Wearable-derived metrics: device, dates and coverage, a 14-metric table (14 days / week 1 / week 2), app labels (Q37–39) |
 | F | Digital health engagement (Q40–46) |
 

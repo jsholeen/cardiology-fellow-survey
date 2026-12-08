@@ -129,13 +129,13 @@
         scale('wlb_satisfaction', 'Satisfaction with work-life balance', 'Not satisfied', 'Completely satisfied'),
         scale('enjoy_outside', 'Ability to enjoy things that matter outside medicine', 'Not at all', 'Fully'),
         scale('stress', 'Perceived stress', 'None', 'Extreme'),
+        scale('sustainability', 'Confidence that your current lifestyle is sustainable for your long-term health', 'Not confident', 'Extremely confident'),
       ],
     },
     {
       id: 'D2', tab: 'Health & burnout', title: 'Health and burnout',
       qs: [
         { type: 'instruments' },
-        scale('sustainability', 'Confidence that your current lifestyle is sustainable for your long-term health', 'Not confident', 'Extremely confident'),
       ],
     },
     {
