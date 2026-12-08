@@ -27,26 +27,16 @@ No account or login is needed to take the survey. Answers save to a Postgres dat
 | `lib/fields.js` | Server validation built from `schema.js` |
 | `lib/db.js` | Database connection. Creates the `responses` table on first use. |
 
-## Adding the validated instruments (required before launch)
+## Validated instruments (required before launch)
 
-The protocol reserves Section D (continued) for the official **PROMIS Global Health v1.2** (10 items) and a validated **single-item burnout measure** (Dolan et al., J Gen Intern Med. 2015;30:582–587), each with its original wording, response options and scoring. These are **not** included in this repository. Until they are added, the survey shows a "Draft — not for distribution" banner.
+The protocol reserves Section D (continued) for the official **PROMIS Global Health v1.2** (10 items) and a validated **single-item burnout measure** (Dolan et al., J Gen Intern Med. 2015;30:582–587), each with its original wording, response options and scoring. Both live in the `INSTRUMENTS` array near the top of `public/schema.js`.
 
-To add them, fill the `INSTRUMENTS` array near the top of `public/schema.js`, copying the wording and response values exactly from the licensed source (HealthMeasures for PROMIS):
+- **PROMIS Global Health v1.2**: added, but marked `verified: false`. The wording was entered from the published form, not copied from the official HealthMeasures PDF. Compare every item stem and response option against the PDF, correct any difference, then set `verified: true`.
+- **Single-item burnout measure**: not added yet. Add it as an entry with `id: 'burnout'`.
 
-```js
-const INSTRUMENTS = [
-  { id: 'promis', title: 'PROMIS Global Health v1.2', note: 'optional instructions',
-    source: 'optional citation line shown under the items',
-    items: [
-      { key: 'promis_g01', text: '<official item wording>',
-        opts: [ { v: 5, label: '<official label>' }, /* ... */ ] },
-      /* ... */
-    ] },
-  { id: 'burnout', title: '<measure name>', items: [ /* ... */ ] },
-];
-```
+The survey shows a "Draft — not for distribution" banner until every instrument listed in `REQUIRED` is present and marked `verified: true`.
 
-Each item becomes its own CSV column, holding the response value `v`. Scoring (for example PROMIS T-scores) is left to analysis, so the official scoring tables are used unchanged. Once the array has at least one instrument, the draft banner disappears.
+Answers are stored as the response label (for example `Very good`), or as `0`–`10` for the PROMIS pain item, one CSV column per item (`promis_global01` … `promis_global07r`). Apply the official v1.2 scoring in analysis, including the recodes for Global07r, Global08r and Global10r and the T-score tables.
 
 ## Deploy on Vercel
 

@@ -22,7 +22,38 @@
   //     items: [ { key: 'promis_01', text: '<official item wording>',
   //                opts: [ { v: 5, label: '<official label>' }, { v: 4, label: '...' } ] } ] }
   // Keys must be unique and use only letters, digits and underscores.
-  const INSTRUMENTS = [];
+  // REQUIRED lists the instrument ids that must be present AND marked verified: true before launch.
+  const REQUIRED = ['promis', 'burnout'];
+  const EXC = ['Excellent', 'Very good', 'Good', 'Fair', 'Poor'];
+  const lab = arr => arr.map(x => ({ v: x, label: x }));
+  const INSTRUMENTS = [
+    {
+      id: 'promis',
+      title: 'PROMIS Global Health v1.2',
+      // Entered from the published form but NOT yet checked against the official HealthMeasures PDF.
+      // Compare every stem and option, then set verified: true.
+      verified: false,
+      note: 'Please respond to each question or statement by marking one box per row.',
+      source: 'PROMIS Scale v1.2 – Global Health. © PROMIS Health Organization and PROMIS Cooperative Group. Used under the HealthMeasures terms of use.',
+      // Answers are stored as the response label; apply the official v1.2 scoring (including the
+      // recodes for Global07r, Global08r and Global10r) in analysis.
+      items: [
+        { key: 'promis_global01', id: 'Global01', text: 'In general, would you say your health is:', opts: lab(EXC) },
+        { key: 'promis_global02', id: 'Global02', text: 'In general, would you say your quality of life is:', opts: lab(EXC) },
+        { key: 'promis_global03', id: 'Global03', text: 'In general, how would you rate your physical health?', opts: lab(EXC) },
+        { key: 'promis_global04', id: 'Global04', text: 'In general, how would you rate your mental health, including your mood and your ability to think?', opts: lab(EXC) },
+        { key: 'promis_global05', id: 'Global05', text: 'In general, how would you rate your satisfaction with your social activities and relationships?', opts: lab(EXC) },
+        { key: 'promis_global09r', id: 'Global09r', text: 'In general, please rate how well you carry out your usual social activities and roles. (This includes activities at home, at work and in your community, and responsibilities as a parent, child, spouse, employee, friend, etc.)', opts: lab(EXC) },
+        { key: 'promis_global06', id: 'Global06', text: 'To what extent are you able to carry out your everyday physical activities such as walking, climbing stairs, carrying groceries, or moving a chair?', opts: lab(['Completely', 'Mostly', 'Moderately', 'A little', 'Not at all']) },
+        { key: 'promis_global10r', id: 'Global10r', lead: 'In the past 7 days…', text: 'How often have you been bothered by emotional problems such as feeling anxious, depressed or irritable?', opts: lab(['Never', 'Rarely', 'Sometimes', 'Often', 'Always']) },
+        { key: 'promis_global08r', id: 'Global08r', text: 'How would you rate your fatigue on average?', opts: lab(['None', 'Mild', 'Moderate', 'Severe', 'Very severe']) },
+        { key: 'promis_global07r', id: 'Global07r', text: 'How would you rate your pain on average?', row: true,
+          opts: Array.from({ length: 11 }, (_, i) => ({ v: String(i), label: i === 0 ? '0 – No pain' : i === 10 ? '10 – Worst pain imaginable' : String(i) })) },
+      ],
+    },
+    // Single-item burnout measure (Dolan et al., J Gen Intern Med 2015) goes here, with id: 'burnout'.
+  ];
+  const ready = () => REQUIRED.every(id => INSTRUMENTS.some(i => i.id === id && i.verified));
 
   const WHO5 = [
     'I have felt cheerful and in good spirits',
@@ -231,7 +262,7 @@
     return out;
   }
 
-  const S = { SECTIONS, WHO5, WEAR_ROWS, WEAR_COLS, INSTRUMENTS, fields, version: 2 };
+  const S = { SECTIONS, WHO5, WEAR_ROWS, WEAR_COLS, INSTRUMENTS, REQUIRED, ready, fields, version: 2 };
   if (typeof module === 'object' && module.exports) module.exports = S;
   else root.SURVEY = S;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
