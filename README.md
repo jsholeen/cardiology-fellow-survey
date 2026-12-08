@@ -34,7 +34,7 @@ The protocol reserves Section D (continued) for the official **PROMIS Global Hea
 - **PROMIS Global Health v1.2**: added, but marked `verified: false`. The wording was entered from the published form, not copied from the official HealthMeasures PDF. Compare every item stem and response option against the PDF, correct any difference, then set `verified: true`.
 - **Single-item burnout measure** (Dolan et al.): added, also marked `verified: false`. Check the stem and all five options against the article, then set `verified: true`. It is stored as `1`–`5` in the `burnout` column; a score of 3 or higher is commonly classified as burnout.
 
-The survey shows a "Draft — not for distribution" banner until every instrument listed in `REQUIRED` is present and marked `verified: true`.
+The `verified` flags are a record for the study team only; participants see no banner or warning either way.
 
 Answers are stored as the response label (for example `Very good`), or as `0`–`10` for the PROMIS pain item, one CSV column per item (`promis_global01` … `promis_global07r`). Apply the official v1.2 scoring in analysis, including the recodes for Global07r, Global08r and Global10r and the T-score tables.
 

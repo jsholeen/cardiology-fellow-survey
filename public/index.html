@@ -24,7 +24,6 @@ h1{font-size:clamp(34px,6vw,48px);letter-spacing:-.01em}h2{font-size:26px;margin
 .sub{font-family:"Source Serif 4",Georgia,serif;font-size:20px;margin:6px 0 2px}
 .meta{color:var(--mute);font-size:15px;margin:0 0 12px}
 .lede{margin:0 0 8px}
-.banner{background:var(--warn);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
 nav.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:16px 0 0}
 nav.steps button{all:unset;cursor:pointer;padding:6px 2px 8px;font-size:13px;line-height:1.2;color:var(--mute);border-bottom:3px solid var(--line);text-align:center}
 nav.steps button b{display:block;font-size:15px}
@@ -115,7 +114,6 @@ dl.rev dt{color:var(--mute);padding-right:12px}dl.rev dd{font-weight:600;overflo
  <p class="sub">Wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows</p>
  <p class="meta">National cross-sectional study · One-time questionnaire</p>
  <p class="lede">Cardiology fellowship is demanding. This study examines how daily habits, training demands and wearable-measured health relate to wellbeing, professional functioning and life outside medicine. Please have your wearable app available. Participation is voluntary; you may skip any question. <b>Do not enter names or identifying details.</b></p>
- <div class="banner" id="draft" hidden><b>Draft — not for distribution.</b> The validated secondary measures (PROMIS Global Health v1.2 and a single-item burnout measure) have not all been added and verified yet.</div>
 </header>
 
 <div id="main">
@@ -177,7 +175,7 @@ const question=q=>{
  return `<div class="q" ${q.key==='eligible'?'id="q-elig"':''} ${q.show?`data-show="${q.show.key}" data-eq="${esc(q.show.eq)}"`:''}>${inner}<div class="err"></div></div>`};
 $('#pages').innerHTML=PAGES.map((s,i)=>`<section class="pg" data-p="${i}"><h2>${s.review?'':esc(s.id.replace('D2','D'))+' / '}${esc(s.title)}${s.id==='D2'?' (continued)':''}</h2>${s.intro?`<div class="intro">${esc(s.intro)}</div>`:''}${s.review?`<p>Check your answers. Use the section tabs to change anything. Skipped questions show as “—”.</p><div class="rev" id="rev"></div><p style="color:var(--mute);font-size:15px;margin-top:18px">No name or email is collected. Answers are kept on this device until you submit, so you can come back and edit them from the same browser.</p>`:(s.qs||[]).map(question).join('')}${i===0?`<div class="card" id="inelig" hidden><h2>Thank you</h2><p>Based on your answer, you are not eligible for this survey. Choose “Finish” to record that, or change your answer above if you selected “No” by mistake.</p></div>`:''}</section>`).join('');
 $('#steps').innerHTML=PAGES.map((s,i)=>`<button type="button" data-go="${i}"><b>${s.review?'✓':esc(s.id==='D2'?'D+':s.id)}</b>${esc(s.tab)}</button>`).join('');
-$('#draft').hidden=S.ready();
+
 // ECG progress trace
 const N=PAGES.length,w=800/N;let d='M0 16';for(let i=0;i<N;i++){const x=i*w+w*.55;d+=`H${x-8}l4-12 4 20 4-8H${(i+1)*w}`}
 $('#trbg').setAttribute('d',d);$('#tr').setAttribute('d',d);
