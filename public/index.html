@@ -3,53 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cardiology Fellow Wellbeing Survey</title>
+<title>BEAT-WELL Survey</title>
+<meta name="description" content="BEAT-WELL: wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows. A one-time national questionnaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: clinical, calm, respectful of a tired fellow's time; one question at a glance.
-IDEA: a printed case report form (CRF) — numbered items, ruled answer fields, a section tab strip.
-PICTURE: the form itself, top of the page, with a thin ECG-like progress trace across the section tabs.
-COLOUR and TYPE: white paper, ink #14202b, one deep cardiac red #b3122e for selection and progress; Source Serif headings, Source Sans body.
-LAYOUT: single centred column 720px; sections paged; on phones the WHO-5 grid becomes stacked cards.
+VOICE: clinical, calm, respectful of a tired fellow's time.
+IDEA: a printed case report form: lettered sections, numbered items, ruled answer fields.
+PICTURE: the form itself, with an ECG trace across the section tabs as the progress line.
+COLOUR and TYPE: white paper, ink #14202b, one deep cardiac red for selection and progress; Source Serif headings, Source Sans body.
+LAYOUT: one centred 780px column, one section per page; grids become stacked cards on phones.
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161c);--paper:light-dark(#f6f7f8,#171f27);--ink:light-dark(#14202b,#e8edf1);--mute:light-dark(#5a6772,#9aa8b3);--line:light-dark(#d9dee2,#2c3843);--acc:light-dark(#b3122e,#ff6b80);--accbg:light-dark(#fbeaed,#3a1820);--ok:light-dark(#1d6b46,#6fd3a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161c);--paper:light-dark(#f6f7f8,#171f27);--ink:light-dark(#14202b,#e8edf1);--mute:light-dark(#5a6772,#9aa8b3);--line:light-dark(#d9dee2,#2c3843);--acc:light-dark(#b3122e,#ff6b80);--accbg:light-dark(#fbeaed,#3a1820);--warn:light-dark(#fff4d6,#3a3010)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
-h1{font-size:clamp(28px,5vw,40px)}h2{font-size:26px;margin-bottom:6px}
-.wrap{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 80px}
-.lede{color:var(--mute);margin:10px 0 20px}
-nav.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 6px}
-nav.steps button{all:unset;cursor:pointer;padding:8px 2px 10px;font-size:14px;color:var(--mute);border-bottom:3px solid var(--line);text-align:center}
-nav.steps button[aria-current=step]{color:var(--ink);font-weight:700;border-color:var(--acc)}
-nav.steps button.done{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+h1{font-size:clamp(34px,6vw,48px);letter-spacing:-.01em}h2{font-size:26px;margin:4px 0 6px}
+.wrap{max-width:780px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+.sub{font-family:"Source Serif 4",Georgia,serif;font-size:20px;margin:6px 0 2px}
+.meta{color:var(--mute);font-size:15px;margin:0 0 12px}
+.lede{margin:0 0 8px}
+.banner{background:var(--warn);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
+nav.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:16px 0 0}
+nav.steps button{all:unset;cursor:pointer;padding:6px 2px 8px;font-size:13px;line-height:1.2;color:var(--mute);border-bottom:3px solid var(--line);text-align:center}
+nav.steps button b{display:block;font-size:15px}
+nav.steps button[aria-current=step]{color:var(--ink);border-color:var(--acc)}
+nav.steps button.done{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
 nav.steps button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.trace{height:28px;width:100%;display:block}
-.trace path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
-.trace .bg{stroke:var(--line)}
+.trace{height:26px;width:100%;display:block;margin-top:6px}
+.trace path{fill:none;stroke-width:2;stroke-linejoin:round}.trace .bg{stroke:var(--line)}.trace .fg{stroke:var(--acc)}
 section.pg{display:none}section.pg.on{display:block}
-.intro{background:var(--paper);border-radius:10px;padding:14px 16px;margin:14px 0 6px;font-size:16px}
+.intro{background:var(--paper);border-radius:10px;padding:12px 16px;margin:12px 0 4px;font-size:16px}
+.note{font-weight:600;margin:24px 0 0}
 .q{padding:20px 0;border-bottom:1px solid var(--line)}
 .q>.t{font-weight:600;margin-bottom:10px;display:flex;gap:8px}
-.q>.t b{color:var(--acc);flex:none;min-width:1.6em}
-.hint{color:var(--mute);font-size:15px;margin:-4px 0 10px}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{position:relative}
+.q>.t b{color:var(--acc);flex:none;min-width:1.8em}
+.part{margin:12px 0 0}.part:first-of-type{margin-top:0}
+.pl{font-size:15px;color:var(--mute);margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts.col{flex-direction:column;align-items:flex-start}
+.opt{position:relative;display:inline-block}
 .opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .opt input:checked+span{border-color:var(--acc);background:var(--accbg);font-weight:600}
 .opt input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
 .opt input:disabled+span{opacity:.45}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-input[type=number],input[type=text],input[type=date],select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:8em}
-input[type=text]{width:16em;max-width:100%}input[type=date]{width:12em}
-input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
-input:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+input[type=number],input[type=text],input[type=date],input[type=time],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:8em}
+input[type=text]{width:18em;max-width:100%}input[type=date]{width:11.5em}input[type=time]{width:8.5em}
+textarea{width:100%;min-height:120px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+input:disabled{opacity:.45}input[aria-invalid=true]{border-color:var(--acc)}
 .unit{color:var(--mute);white-space:nowrap}
-.err{color:var(--acc);font-size:15px;margin-top:6px;min-height:0}
+.err{color:var(--acc);font-size:15px}.err:not(:empty){margin-top:8px}
 .scale{font-size:15px;color:var(--mute);margin:8px 0 4px}
 table.w5{width:100%;border-collapse:collapse;margin-top:8px}
 .w5 th,.w5 td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
@@ -57,40 +63,46 @@ table.w5{width:100%;border-collapse:collapse;margin-top:8px}
 .w5 thead th{font-size:14px;color:var(--mute);font-weight:600}
 .w5 td label{display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer;position:relative}
 .w5 td input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.w5 td i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);display:block;font-style:normal}
+.w5 td i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);display:block}
 .w5 td input:checked+i{border:7px solid var(--acc)}
 .w5 td input:focus-visible+i{outline:2px solid var(--acc);outline-offset:3px}
-.w5 td small{display:none}
-.ten{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;max-width:560px}
-.ten .opt span{justify-content:center;padding:8px 0;width:100%}
-.ends{display:flex;justify-content:space-between;max-width:560px;font-size:14px;color:var(--mute);margin-top:4px;gap:12px}
-table.meas{width:100%;border-collapse:collapse;margin-top:6px}
-.meas th,.meas td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.meas thead th{font-size:14px;color:var(--mute)}
-.meas td:first-child b{display:block}.meas td:first-child span{color:var(--mute);font-size:15px}
-.meas input[type=number]{width:7em}.meas .hm input{width:4.5em}
-.copy{font-size:13px;color:var(--mute);margin-top:10px}.copy a{color:inherit}
+.w5 td small,.wear small.cl{display:none}
+.ten{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;max-width:580px}
+.ten .opt span{justify-content:center;padding:8px 0;width:100%}.ten .opt{display:block}
+.ends{display:flex;justify-content:space-between;max-width:580px;font-size:14px;color:var(--mute);margin-top:4px;gap:12px}
+.scroll{overflow-x:auto}
+table.wear{width:100%;border-collapse:collapse}
+.wear th,.wear td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.wear thead th{font-size:14px;color:var(--mute);font-weight:600}
+.wear td:first-child b{display:block;font-size:16px}.wear td:first-child span{color:var(--mute);font-size:14px}
+.wear input[type=number]{width:6.5em}.wear .hm input{width:3.6em}.wear .tm input{width:7.4em}
+.wear .hm,.wear .tm{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.reserved{border:1.5px dashed var(--line);border-radius:10px;padding:16px;color:var(--mute)}
+.inst h3{font-size:18px;margin:8px 0 4px}.inst .src{font-size:13px;color:var(--mute)}
+.copy{font-size:13px;color:var(--mute);margin-top:10px}.copy a{color:inherit;overflow-wrap:anywhere}
 .bar{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
 .btn{font:inherit;font-weight:600;min-height:48px;padding:10px 22px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.btn:disabled{opacity:.5;cursor:default}
-dl.rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin:0}
-dl.rev dt,dl.rev dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
-dl.rev dt{color:var(--mute);padding-right:12px}dl.rev dd{font-weight:600}
+dl.rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0}
+dl.rev dt,dl.rev dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}
+dl.rev dt{color:var(--mute);padding-right:12px}dl.rev dd{font-weight:600;overflow-wrap:anywhere}
 .rev h3{font-size:16px;margin:22px 0 4px;color:var(--acc)}
-.status{margin-top:14px;font-weight:600}.status.ok{color:var(--ok)}.status.bad{color:var(--acc)}
-.done-card{background:var(--paper);border-radius:12px;padding:28px;margin-top:20px}
-.admin{margin-top:48px;border-top:3px double var(--line);padding-top:20px}
-.scroll{overflow-x:auto}table.res{border-collapse:collapse;font-size:14px;white-space:nowrap}
-.res th,.res td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
-.res td.n{text-align:right}
+.status{margin-top:14px;font-weight:600}.status.bad{color:var(--acc)}
+.card{background:var(--paper);border-radius:12px;padding:28px;margin-top:20px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+[hidden]{display:none!important}
+@media(max-width:700px){nav.steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px}}
 @media(max-width:600px){
- nav.steps button{font-size:12px}
  .w5 thead{display:none}.w5 tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);padding:10px 0}
  .w5 td{border:0;padding:2px 0}.w5 td:first-child{grid-column:1/-1;width:auto;font-weight:600;padding-bottom:6px}
  .w5 td small{display:block;font-size:13px;color:var(--mute)}
  .ten{grid-template-columns:repeat(6,minmax(0,1fr))}
- .meas thead{display:none}.meas tr{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.meas td{border:0;padding:0}
+ .wear thead{display:none}.wear tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+ .wear td{border:0;padding:0}.wear td:first-child{grid-column:1/-1}
+ .wear small.cl{display:block;font-size:13px;color:var(--mute)}
+ .wear input[type=number],.wear .tm input{width:100%}.wear .hm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.wear .hm input{width:100%;padding:8px 6px}
+ .wear tr.bw{grid-template-columns:1fr}
  dl.rev{grid-template-columns:1fr}dl.rev dt{border:0;padding-bottom:0}
 }
 @media(prefers-reduced-motion:no-preference){.trace .fg{transition:stroke-dashoffset .6s ease}}
@@ -99,199 +111,168 @@ dl.rev dt{color:var(--mute);padding-right:12px}dl.rev dd{font-weight:600}
 <body>
 <div class="wrap">
 <header>
- <h1>Cardiology Fellow Wellbeing Survey</h1>
- <p class="lede">This one-time survey asks about fellowship, how you have been feeling at work and outside work, and a few numbers from your wearable app. Please have your phone handy. You may skip individual questions.</p>
+ <h1>BEAT-WELL</h1>
+ <p class="sub">Wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows</p>
+ <p class="meta">National cross-sectional study · One-time questionnaire</p>
+ <p class="lede">Cardiology fellowship is demanding. This study examines how daily habits, training demands and wearable-measured health relate to wellbeing, professional functioning and life outside medicine. Please have your wearable app available. Participation is voluntary; you may skip any question. <b>Do not enter names or identifying details.</b></p>
+ <div class="banner" id="draft" hidden><b>Draft — not for distribution.</b> The validated secondary measures (PROMIS Global Health v1.2 and a single-item burnout measure) have not been added yet.</div>
 </header>
 
 <div id="main">
-<svg class="trace" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="M0 18H120l6-14 6 22 6-8H220l6-14 6 22 6-8H320l6-14 6 22 6-8H400"/><path class="fg" id="tr" d="M0 18H120l6-14 6 22 6-8H220l6-14 6 22 6-8H320l6-14 6 22 6-8H400"/></svg>
-<nav class="steps" aria-label="Survey sections">
- <button data-go="0">1 About you</button><button data-go="1">2 Wellbeing</button><button data-go="2">3 Wearable data</button><button data-go="3">Review</button>
-</nav>
-
-<form id="f" novalidate>
-<!-- PART 1 -->
-<section class="pg" data-p="0">
- <h2>1 About you</h2>
- <div class="q" id="q-elig">
-  <div class="t"><b>E</b><span>Eligibility. Are you 18 or older, currently a general cardiology fellow in the U.S., and able to open the phone app for a wearable you used in the past two weeks?</span></div>
-  <div class="opts" data-radio="eligible" data-o="Yes|No"></div>
- </div>
- <div id="p1rest">
- <div class="q"><div class="t"><b>1.</b><span>How old are you?</span></div>
-  <div class="row"><input type="number" name="age" inputmode="numeric" min="18" max="80" aria-label="Age in years"><span class="unit">years</span><label class="opt"><input type="checkbox" name="age_pna" data-clears="age"><span>Prefer not to answer</span></label></div><div class="err" data-err="age"></div></div>
- <div class="q"><div class="t"><b>2.</b><span>What is your sex?</span></div><div class="opts" data-radio="sex" data-o="Female|Male|Intersex or another sex|Prefer not to answer"></div></div>
- <div class="q"><div class="t"><b>3.</b><span>What year of general cardiology fellowship are you in?</span></div><div class="opts" data-radio="fellow_year" data-o="First|Second|Third|Other"></div></div>
- <div class="q"><div class="t"><b>4.</b><span>During the past two weeks, how many hours did you work in a typical week, including clinical work from home?</span></div><div class="opts" data-radio="work_hours" data-o="<40|40–49|50–59|60–69|70–79|≥80"></div></div>
- <div class="q"><div class="t"><b>5.</b><span>What kind of call did you have in the past two weeks?</span></div><p class="hint">Select all that apply.</p><div class="opts" data-check="call" data-o="In-house overnight|Night float|Overnight home call|Weekend daytime call|No call"></div></div>
- <div class="q"><div class="t"><b>6.</b><span>How many nights in the past two weeks did you work overnight in the hospital or do clinical work overnight from home?</span></div>
-  <div class="row"><input type="number" name="overnights" inputmode="numeric" min="0" max="14" aria-label="Nights"><span class="unit">nights (0–14)</span></div><div class="err" data-err="overnights"></div></div>
- <div class="q"><div class="t"><b>7.</b><span>What was your main assignment in the past two weeks?</span></div><div class="opts" data-radio="assignment" data-o="ICU/CCU|Inpatient/consults|Cath/EP|Clinic/imaging|Research/elective|Leave|Mixed/other"></div></div>
- </div>
- <div class="done-card" id="inelig" hidden><h2>Thank you</h2><p>Based on your answer, this survey isn't for you right now. If you selected “No” by mistake, change your answer above.</p></div>
-</section>
-
-<!-- PART 2 -->
-<section class="pg" data-p="1">
- <h2>2 Wellbeing and functioning at work</h2>
- <div class="q">
-  <div class="t"><span>Over the last two weeks, select one response per statement.</span></div>
-  <p class="scale">5 All of the time · 4 Most of the time · 3 More than half of the time · 2 Less than half of the time · 1 Some of the time · 0 At no time</p>
-  <table class="w5"><thead><tr><th>Statement</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody id="w5"></tbody></table>
-  <p class="copy">WHO-5 © WHO, 2024. CC BY-NC-SA 3.0 IGO. <a href="https://www.who.int/publications/m/item/who-ucn-msd-mhe-2024.01">who.int/publications/m/item/who-ucn-msd-mhe-2024.01</a></p>
- </div>
- <div class="q"><div class="t"><b>8.</b><span>Over the past two weeks, how productive were you at work?</span></div>
-  <div class="ten" data-ten="productivity"></div><div class="ends"><span>0 = Not at all productive</span><span>10 = Extremely productive</span></div>
-  <div class="row" style="margin-top:10px"><label class="opt"><input type="checkbox" name="productivity_dnw" data-disables="productivity"><span>Did not work</span></label></div></div>
- <div class="q"><div class="t"><b>9.</b><span>Over the past two weeks, how well were you able to concentrate on your work tasks?</span></div>
-  <div class="ten" data-ten="concentration"></div><div class="ends"><span>0 = Could not concentrate at all</span><span>10 = Could concentrate extremely well</span></div>
-  <div class="row" style="margin-top:10px"><label class="opt"><input type="checkbox" name="concentration_dnw" data-disables="concentration"><span>Did not work</span></label></div></div>
-</section>
-
-<!-- PART 3 -->
-<section class="pg" data-p="2">
- <h2>3 Copy the numbers from your app</h2>
- <div class="intro">On iPhone, check <b>Health → Browse</b> or <b>Search</b> for each measure. You can also check the <b>Fitness</b> app for Stand. For other devices, use the app you normally sync with. Use the last seven complete days if the app shows them, or the most recent completed weekly view. <b>Use the same week for every number.</b> Copy the weekly average if shown. Skip anything your app does not display for that week. No calculations or screenshots are needed.</div>
- <div class="q"><div class="t"><b>10.</b><span>Which device are you using for these answers?</span></div>
-  <div class="opts" data-radio="device" data-o="Apple Watch|Samsung Galaxy Watch|Fitbit/Pixel Watch|Garmin|Oura|WHOOP|Other"></div>
-  <div class="row" style="margin-top:12px"><label>Model (if known)<br><input type="text" name="device_model" maxlength="80"></label><label>Phone app<br><input type="text" name="device_app" maxlength="80"></label></div></div>
- <div class="q"><div class="t"><b>11.</b><span>What is the last date in the week you’re reporting?</span></div>
-  <div class="row"><input type="date" name="week_end" aria-label="Last date of reported week"><label class="opt"><input type="checkbox" name="week_end_na" data-clears="week_end"><span>No weekly view available</span></label></div><div class="err" data-err="week_end"></div></div>
- <div class="q"><div class="t"><b>12.</b><span>In that week, on roughly how many days and nights did you wear it?</span></div>
-  <div class="row"><label>Days <input type="number" name="wear_days" inputmode="numeric" min="0" max="7" style="width:5em"> <span class="unit">/ 7</span></label><label>Nights <input type="number" name="wear_nights" inputmode="numeric" min="0" max="7" style="width:5em"> <span class="unit">/ 7</span></label><label class="opt"><input type="checkbox" name="wear_unsure" data-clears="wear_days,wear_nights"><span>Unsure</span></label></div><div class="err" data-err="wear_days"></div><div class="err" data-err="wear_nights"></div></div>
- <div class="q">
-  <div class="t"><span>Copy the value shown for that week. If your app doesn’t show a measure, tick “Unavailable”.</span></div>
-  <p class="hint" style="margin:6px 0 4px">For Apple Watch, use Stand Hours when shown. If your app shows only a stand goal, minutes standing, or hours upright, leave the Stand Hours field blank. For sleep, use time asleep. For heart rate, leave the average blank if you only see a range.</p>
-  <table class="meas"><thead><tr><th>Measure</th><th>Value shown for that week</th><th>If unavailable</th></tr></thead><tbody id="meas"></tbody></table>
- </div>
- <div class="q"><div class="t"><b>13.</b><span>If the app shows resting heart rate, you can enter that separately.</span></div>
-  <div class="row"><input type="number" name="rhr" inputmode="numeric" min="25" max="150" aria-label="Resting heart rate"><span class="unit">beats/min</span><label class="opt"><input type="checkbox" name="rhr_na" data-clears="rhr"><span>Unavailable</span></label></div><div class="err" data-err="rhr"></div></div>
- <div class="q"><div class="t"><b>14.</b><span>If shown, copy the exact app label for HRV and standing (e.g., “overnight HRV” or “Stand Hours”).</span></div>
-  <div class="row"><label>HRV label<br><input type="text" name="hrv_label" maxlength="80"></label><label>Standing label<br><input type="text" name="stand_label" maxlength="80"></label></div>
-</div>
-</section>
-
-<!-- REVIEW -->
-<section class="pg" data-p="3">
- <h2>Review and submit</h2>
- <p class="lede">Check your answers. Use the section tabs above to change anything. Skipped questions show as “—”.</p>
- <div class="rev" id="rev"></div>
- <p class="hint" style="margin-top:18px">No name or email is collected. Answers are kept on this device until you submit, so you can come back and edit them from the same browser.</p>
- <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-</section>
-
-<div class="bar"><button type="button" class="btn" id="back">Back</button><button type="button" class="btn pri" id="next">Next</button></div>
-<div class="status" id="status" role="status"></div>
-</form>
+ <svg class="trace" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true"><path class="bg" id="trbg"/><path class="fg" id="tr"/></svg>
+ <nav class="steps" id="steps" aria-label="Survey sections"></nav>
+ <form id="f" novalidate>
+  <div id="pages"></div>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="bar"><button type="button" class="btn" id="back">Back</button><button type="button" class="btn pri" id="next">Next</button></div>
+  <div class="status" id="status" role="status"></div>
+ </form>
 </div>
 
-<div class="done-card" id="thanks" hidden><h2>Thank you — your response was submitted.</h2><p>You can close this page. If you need to correct something, choose “Edit my response”.</p><button class="btn" id="reedit" type="button">Edit my response</button></div>
-
+<div class="card" id="thanks" hidden><h2 id="thx">Thank you for participating.</h2><p>Your response was submitted. You can close this page. To correct something, choose “Edit my response” (from this same browser).</p><button class="btn" id="reedit" type="button">Edit my response</button></div>
 </div>
 
+<script src="/schema.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S=window.SURVEY,$=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const W5=['I have felt cheerful and in good spirits','I have felt calm and relaxed','I have felt active and vigorous','I woke up feeling fresh and rested','My daily life has been filled with things that interest me'];
-const MEAS=[
- {k:'steps',n:'Steps',d:'Average daily step count',u:'steps/day',min:0,max:100000},
- {k:'hr',n:'Heart rate',d:'Average heart rate',u:'beats/min',min:25,max:220},
- {k:'hrv',n:'Heart rate variability',d:'Average HRV',u:'ms',min:1,max:400},
- {k:'sleep',n:'Sleep',d:'Average time asleep',hm:1},
- {k:'stand',n:'Standing',d:'Average daily Stand Hours',u:'hours/day',min:0,max:24,step:'0.1'}];
-const RANGES={age:[18,80,'Enter an age from 18 to 80.'],overnights:[0,14,'Enter 0 to 14 nights.'],wear_days:[0,7,'Enter 0 to 7 days.'],wear_nights:[0,7,'Enter 0 to 7 nights.'],rhr:[25,150,'Enter a resting heart rate from 25 to 150.'],sleep_h:[0,16,'Hours asleep should be 0–16.'],sleep_m:[0,59,'Minutes should be 0–59.']};
-MEAS.forEach(m=>{if(!m.hm)RANGES[m.k]=[m.min,m.max,`Enter ${m.min}–${m.max.toLocaleString()} ${m.u}.`]});
+const SPEC=Object.fromEntries(S.fields().map(f=>[f.key,f]));
+const PAGES=[...S.SECTIONS,{id:'✓',tab:'Review',title:'Review and submit',review:true}];
 
-// build controls
-$$('[data-radio],[data-check]').forEach(el=>{const nm=el.dataset.radio||el.dataset.check,t=el.dataset.radio?'radio':'checkbox';
- el.innerHTML=el.dataset.o.split('|').map(o=>`<label class="opt"><input type="${t}" name="${nm}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')});
-$$('[data-ten]').forEach(el=>{el.innerHTML=Array.from({length:11},(_,i)=>`<label class="opt"><input type="radio" name="${el.dataset.ten}" value="${i}"><span>${i}</span></label>`).join('')});
-$('#w5').innerHTML=W5.map((s,i)=>`<tr role="radiogroup" aria-label="${esc(s)}"><td>${esc(s)}</td>${[5,4,3,2,1,0].map(v=>`<td><label><input type="radio" name="who5_${i+1}" value="${v}" aria-label="${v}"><i></i></label><small>${v}</small></td>`).join('')}</tr>`).join('');
-$('#meas').innerHTML=MEAS.map(m=>`<tr><td><b>${m.n}</b><span>${m.d}</span></td><td>${m.hm?`<span class="row hm"><input type="number" name="sleep_h" inputmode="numeric" min="0" max="16" aria-label="Hours asleep"><span class="unit">h</span><input type="number" name="sleep_m" inputmode="numeric" min="0" max="59" aria-label="Minutes asleep"><span class="unit">min</span></span><div class="err" data-err="sleep_h"></div><div class="err" data-err="sleep_m"></div>`:`<span class="row"><input type="number" name="${m.k}" inputmode="decimal" min="${m.min}" max="${m.max}" step="${m.step||'any'}" aria-label="${m.d}"><span class="unit">${m.u}</span></span><div class="err" data-err="${m.k}"></div>`}</td><td><label class="opt"><input type="checkbox" name="${m.k}_na" data-clears="${m.hm?'sleep_h,sleep_m':m.k}"><span>Unavailable</span></label></td></tr>`).join('');
+// ---------- rendering ----------
+const opt=(type,name,v,label,attrs='')=>`<label class="opt"><input type="${type}" name="${esc(name)}" value="${esc(v)}" ${attrs}><span>${esc(label??v)}</span></label>`;
+const numIn=(name,q,aria)=>`<input type="number" name="${name}" inputmode="${q&&!q.dec?'numeric':'decimal'}" aria-label="${esc(aria)}">`;
+const body=q=>{switch(q.type){
+ case 'radio':return `<div class="opts">${q.opts.map(o=>opt('radio',q.key,o,q.labels?.[o])).join('')}</div>`;
+ case 'check':return `<div class="opts" data-multi="${q.key}" ${q.max?`data-max="${q.max}"`:''}>${q.opts.map(o=>opt('checkbox',q.key,o,o,q.excl?.includes(o)?'data-excl':'')).join('')}</div>`;
+ case 'num':return `<div class="row">${numIn(q.key,q,q.text)}<span class="unit">${esc(q.unit)}</span>${q.na?opt('checkbox',q.key+'_na','1',q.na,`data-clears="${q.key}"`):''}</div>`;
+ case 'unitnum':return `<div class="row">${numIn(q.key,q,q.text)}${Object.keys(q.units).map(u=>opt('radio',q.key+'_unit',u)).join('')}</div>`;
+ case 'scale':return `<div class="ten" role="radiogroup" aria-label="${esc(q.text)}">${Array.from({length:11},(_,i)=>opt('radio',q.key,i)).join('')}</div><div class="ends"><span>0 = ${esc(q.lo)}</span><span>10 = ${esc(q.hi)}</span></div>${q.dnw?`<div class="row" style="margin-top:10px">${opt('checkbox',q.key+'_dnw','1','Did not work',`data-disables="${q.key}"`)}</div>`:''}`;
+ case 'text':return `<input type="text" name="${q.key}" maxlength="${q.max}" aria-label="${esc(q.text)}">`;
+ case 'textarea':return `<textarea name="${q.key}" maxlength="${q.max}" aria-label="${esc(q.text)}"></textarea>`;
+ case 'date':return `<input type="date" name="${q.key}" aria-label="${esc(q.text)}">`;
+ case 'flag':return opt('checkbox',q.key,'1',q.text,`data-clears="${q.clears.join(',')}"`);
+}};
+const head=q=>`<div class="t">${q.n&&q.n!=='E'?`<b>${q.n}.</b>`:''}<span>${esc(q.text)}</span></div>`;
+const wearTable=q=>`<div class="t"><span>Copy the values for the reported period</span></div>
+ <div class="scroll"><table class="wear"><thead><tr><th>${esc(q.text)}</th>${S.WEAR_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${S.WEAR_ROWS.map(r=>`<tr class="${r.times?'bw':''}"><td><b>${esc(r.label)}</b><span>${esc(r.unit)}</span></td>${S.WEAR_COLS.map(([c,cl])=>`<td><small class="cl">${cl}</small>${
+  r.hm?`<span class="hm"><input type="number" name="w_sleep_h_${c}" inputmode="numeric" aria-label="${r.label} hours, ${cl}"><span class="unit">h</span><input type="number" name="w_sleep_m_${c}" inputmode="numeric" aria-label="${r.label} minutes, ${cl}"><span class="unit">min</span></span>`
+  :r.times?`<span class="tm"><input type="time" name="w_bed_${c}" aria-label="Bedtime, ${cl}"><span class="unit">/</span><input type="time" name="w_wake_${c}" aria-label="Wake time, ${cl}"></span>`
+  :`<input type="number" name="w_${r.k}_${c}" inputmode="decimal" aria-label="${esc(r.label)}, ${cl}">`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="hint" style="margin:10px 0 0;color:var(--mute);font-size:15px">${esc(q.after)}</p>`;
+const instruments=()=>S.INSTRUMENTS.length?S.INSTRUMENTS.map(ins=>`<div class="inst"><h3>${esc(ins.title)}</h3>${ins.note?`<p>${esc(ins.note)}</p>`:''}${ins.items.map((it,i)=>`<div class="q"><div class="t"><b>${i+1}.</b><span>${esc(it.text)}</span></div><div class="opts col">${it.opts.map(o=>opt('radio',it.key,o.v,o.label)).join('')}</div><div class="err"></div></div>`).join('')}${ins.source?`<p class="src">${esc(ins.source)}</p>`:''}</div>`).join('')
+ :`<div class="q"><div class="reserved">This part is reserved for two validated measures, PROMIS Global Health v1.2 and a single-item burnout measure, which will be added before the survey opens.</div></div>`;
+const who5=()=>`<div class="q"><div class="t"><span>WHO-5 Well-Being Index — Over the last two weeks, select one response per statement.</span></div>
+ <p class="scale">5 = All of the time; 4 = Most of the time; 3 = More than half of the time; 2 = Less than half of the time; 1 = Some of the time; 0 = At no time.</p>
+ <table class="w5"><thead><tr><th>Statement</th>${[5,4,3,2,1,0].map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${S.WHO5.map((s,i)=>`<tr role="radiogroup" aria-label="${esc(s)}"><td>${esc(s)}</td>${[5,4,3,2,1,0].map(v=>`<td><label><input type="radio" name="who5_${i+1}" value="${v}" aria-label="${v}"><i></i></label><small>${v}</small></td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p class="copy">WHO-5 © WHO, 2024. CC BY-NC-SA 3.0 IGO. <a href="https://www.who.int/publications/m/item/who-ucn-msd-mhe-2024.01" target="_blank" rel="noopener">https://www.who.int/publications/m/item/who-ucn-msd-mhe-2024.01</a></p><div class="err"></div></div>`;
+const question=q=>{
+ if(q.type==='note')return `<p class="note">${esc(q.text)}</p>`;
+ if(q.type==='who5')return who5();
+ if(q.type==='instruments')return instruments();
+ const inner=q.type==='wear'?wearTable(q):head(q)+(q.type==='group'?q.parts.map(p=>`<div class="part">${p.type==='flag'?'':`<div class="pl">${esc(p.text)}</div>`}${body(p)}</div>`).join(''):body(q));
+ return `<div class="q" ${q.key==='eligible'?'id="q-elig"':''} ${q.show?`data-show="${q.show.key}" data-eq="${esc(q.show.eq)}"`:''}>${inner}<div class="err"></div></div>`};
+$('#pages').innerHTML=PAGES.map((s,i)=>`<section class="pg" data-p="${i}"><h2>${s.review?'':esc(s.id.replace('D2','D'))+' / '}${esc(s.title)}${s.id==='D2'?' (continued)':''}</h2>${s.intro?`<div class="intro">${esc(s.intro)}</div>`:''}${s.review?`<p>Check your answers. Use the section tabs to change anything. Skipped questions show as “—”.</p><div class="rev" id="rev"></div><p style="color:var(--mute);font-size:15px;margin-top:18px">No name or email is collected. Answers are kept on this device until you submit, so you can come back and edit them from the same browser.</p>`:(s.qs||[]).map(question).join('')}${i===0?`<div class="card" id="inelig" hidden><h2>Thank you</h2><p>Based on your answer, you are not eligible for this survey. Choose “Finish” to record that, or change your answer above if you selected “No” by mistake.</p></div>`:''}</section>`).join('');
+$('#steps').innerHTML=PAGES.map((s,i)=>`<button type="button" data-go="${i}"><b>${s.review?'✓':esc(s.id==='D2'?'D+':s.id)}</b>${esc(s.tab)}</button>`).join('');
+$('#draft').hidden=S.INSTRUMENTS.length>0;
+// ECG progress trace
+const N=PAGES.length,w=800/N;let d='M0 16';for(let i=0;i<N;i++){const x=i*w+w*.55;d+=`H${x-8}l4-12 4 20 4-8H${(i+1)*w}`}
+$('#trbg').setAttribute('d',d);$('#tr').setAttribute('d',d);
 
-const f=$('#f');
-// "not applicable" boxes clear and disable their inputs
-const syncNA=()=>{$$('[data-clears]').forEach(cb=>cb.dataset.clears.split(',').forEach(n=>{const i=f.elements[n];if(cb.checked){i.value='';i.disabled=true}else i.disabled=false}));
- $$('[data-disables]').forEach(cb=>$$(`[name="${cb.dataset.disables}"]`).forEach(r=>{if(cb.checked)r.checked=false;r.disabled=cb.checked}));
- const no=f.elements.eligible.value==='No';$('#p1rest').hidden=no;$('#inelig').hidden=!no};
-
-// collect / restore answers
-const collect=()=>{const a={};
- for(const el of f.elements){if(!el.name)continue;
-  if(el.type==='checkbox'&&el.closest('[data-check]')){(a[el.name]??=[]);if(el.checked)a[el.name].push(el.value)}
-  else if(el.type==='checkbox'){a[el.name]=el.checked}
-  else if(el.type==='radio'){if(el.checked)a[el.name]=el.value;else a[el.name]??=''}
-  else a[el.name]=el.value.trim()}
- return a};
+// ---------- answers ----------
+const f=$('#f'),DKEY='beatwell-draft-v2',SENT='beatwell-sent-v2',IDKEY='beatwell-rid-v2';
+const collect=()=>{const a={};for(const el of f.elements){if(!el.name||el.name==='website')continue;
+ if(el.type==='checkbox'&&el.closest('[data-multi]')){(a[el.name]??=[]);if(el.checked)a[el.name].push(el.value)}
+ else if(el.type==='checkbox')a[el.name]=el.checked;
+ else if(el.type==='radio'){if(el.checked)a[el.name]=el.value;else a[el.name]??=''}
+ else a[el.name]=el.value.trim()}return a};
 const restore=a=>{if(!a)return;for(const el of f.elements){if(!el.name||!(el.name in a))continue;const v=a[el.name];
- if(el.type==='checkbox'&&el.closest('[data-check]'))el.checked=Array.isArray(v)&&v.includes(el.value);
- else if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=String(v)===el.value;else el.value=v??''}syncNA()};
-
-const DKEY='cardfellow-survey-draft-v1';
+ if(el.type==='checkbox'&&el.closest('[data-multi]'))el.checked=Array.isArray(v)&&v.includes(el.value);
+ else if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=String(v)===el.value;else el.value=v??''}sync()};
+const clearIn=root=>$$('input,textarea',root).forEach(i=>{if(i.type==='checkbox'||i.type==='radio')i.checked=false;else i.value=''});
+const sync=()=>{
+ $$('[data-clears]').forEach(cb=>cb.dataset.clears.split(',').forEach(n=>{const i=f.elements[n];if(!i)return;if(cb.checked){i.value='';i.disabled=true}else i.disabled=false}));
+ $$('[data-disables]').forEach(cb=>$$(`[name="${cb.dataset.disables}"]`).forEach(r=>{if(cb.checked)r.checked=false;r.disabled=cb.checked}));
+ $$('[data-show]').forEach(q=>{const on=f.elements[q.dataset.show]?.value===q.dataset.eq;q.hidden=!on;if(!on)clearIn(q)});
+ const no=f.elements.eligible.value==='No';$$('section[data-p="0"] .q').forEach(q=>{if(q.id!=='q-elig')q.hidden=no});$('#inelig').hidden=!no;
+ $$('nav.steps button').forEach((b,i)=>{b.disabled=no&&i>0;b.style.opacity=no&&i>0?.4:''});updateBar()};
 const saveDraft=()=>{try{localStorage.setItem(DKEY,JSON.stringify(collect()))}catch(e){}};
-try{restore(JSON.parse(localStorage.getItem(DKEY)||'null'))}catch(e){}
-f.addEventListener('change',e=>{const t=e.target;if(t.name==='call'&&t.checked)$$('[name=call]').forEach(c=>{if(c!==t&&(t.value==='No call'||c.value==='No call'))c.checked=false});syncNA();saveDraft();validate(e.target.name)});
-f.addEventListener('input',saveDraft);
-f.addEventListener('submit',e=>e.preventDefault());
+f.addEventListener('change',e=>{const t=e.target,box=t.closest('[data-multi]');
+ if(box&&t.checked){$$('input',box).forEach(c=>{if(c!==t&&(t.hasAttribute('data-excl')||c.hasAttribute('data-excl')))c.checked=false});
+  const max=+box.dataset.max;if(max&&$$('input:checked',box).length>max){t.checked=false;box.closest('.q').querySelector('.err').textContent=`Select up to ${max}.`;return}}
+ sync();saveDraft();validate(t.closest('.q'))});
+f.addEventListener('input',saveDraft);f.addEventListener('submit',e=>e.preventDefault());
 
-// validation (only of entered values; skipping is allowed)
-const validate=only=>{let ok=true;
- for(const [k,[lo,hi,msg]] of Object.entries(RANGES)){if(only&&only!==k)continue;const i=f.elements[k],box=$(`[data-err="${k}"]`);if(!i||!box)continue;
-  const v=i.value.trim();const bad=v!==''&&(isNaN(+v)||+v<lo||+v>hi||(['age','overnights','wear_days','wear_nights','sleep_h','sleep_m'].includes(k)&&!Number.isInteger(+v)));
-  box.textContent=bad?msg:'';if(bad)ok=false}
- if(!only||only==='week_end'){const v=f.elements.week_end.value,box=$('[data-err="week_end"]');const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const bad=v&&v>today;box.textContent=bad?'That date is in the future.':'';if(bad)ok=false}
+// ---------- validation (only of what was entered; skipping is allowed) ----------
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const checkField=(k,a)=>{const s=SPEC[k],v=a[k];if(!s||v===''||v==null||s.t==='choice'||s.t==='multi'||s.t==='bool'||s.t==='text')return '';
+ if(s.t==='date')return v>today()?'Dates cannot be in the future.':'';
+ if(s.t==='time')return /^\d{2}:\d{2}$/.test(v)?'':'Enter a time.';
+ let lo=s.min,hi=s.max;const n=+v,lab=s.label.replace(/ \((14 days|Week 1|Week 2)\).*$/,'');
+ if(s.t==='unitnum'){const u=a[k+'_unit'];if(!u)return `${s.label}: choose a unit.`;[lo,hi]=s.units[u]}
+ if(isNaN(n)||n<lo||n>hi)return `${lab}: enter ${lo}–${hi.toLocaleString()}.`;
+ if(s.int&&!Number.isInteger(n))return `${lab}: enter a whole number.`;return ''};
+const validate=scope=>{const a=collect();let ok=true;
+ for(const q of scope?[scope]:$$('.q')){if(!q)continue;const msgs=new Set();
+  for(const el of $$('input[name],textarea[name]',q)){if(el.type==='radio'||el.type==='checkbox')continue;const m=checkField(el.name,a);el.setAttribute('aria-invalid',m?'true':'false');if(m)msgs.add(m)}
+  const box=q.querySelector(':scope>.err');if(box)box.textContent=[...msgs].join(' ');if(msgs.size)ok=false}
  return ok};
 
-// scoring
+// ---------- scoring ----------
 const score=a=>{const v=[1,2,3,4,5].map(i=>a['who5_'+i]);if(v.some(x=>x===''||x==null))return{raw:'',pct:''};const raw=v.reduce((s,x)=>s+ +x,0);return{raw,pct:raw*4}};
 
-// paging
+// ---------- paging ----------
 let page=0;
-const show=p=>{page=Math.max(0,Math.min(3,p));$$('section.pg').forEach(s=>s.classList.toggle('on',+s.dataset.p===page));
- $$('nav.steps button').forEach((b,i)=>{b.toggleAttribute('aria-current',i===page);if(i===page)b.setAttribute('aria-current','step');b.classList.toggle('done',i<page)});
- const tr=$('#tr'),L=tr.getTotalLength?tr.getTotalLength():500;tr.style.strokeDasharray=L;tr.style.strokeDashoffset=L*(1-(page+1)/4);
- const inelig=f.elements.eligible.value==='No';
- $('#back').style.visibility=page?'visible':'hidden';$('#next').textContent=page===3?'Submit':'Next';$('#next').disabled=inelig&&page===0?false:false;
- if(page===3)renderReview();$('#status').textContent='';window.scrollTo({top:0})};
-$$('nav.steps button').forEach(b=>b.onclick=()=>{if(validate())show(+b.dataset.go);else $('#status').textContent='Please fix the highlighted values first.'});
+const updateBar=()=>{const inelig=f.elements.eligible.value==='No';$('#back').style.visibility=page?'visible':'hidden';$('#next').textContent=inelig&&page===0?'Finish':page===N-1?'Submit':'Next'};
+const show=p=>{page=Math.max(0,Math.min(N-1,p));$$('section.pg').forEach(s=>s.classList.toggle('on',+s.dataset.p===page));
+ $$('nav.steps button').forEach((b,i)=>{if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',i<page)});
+ const tr=$('#tr'),L=tr.getTotalLength?tr.getTotalLength():800;tr.style.strokeDasharray=L;tr.style.strokeDashoffset=L*(1-(page+1)/N);
+ if(page===N-1)renderReview();updateBar();$('#status').textContent='';window.scrollTo({top:$('#main').offsetTop-8})};
+const bad=m=>{$('#status').className='status bad';$('#status').textContent=m};
+const canLeave=()=>{if(!validate()){bad('Please fix the highlighted values first.');const e=$('.err:not(:empty)');if(e){const pg=+e.closest('section').dataset.p;if(pg!==page)show(pg);e.closest('.q').scrollIntoView({block:'center'})}return false}
+ if(page===0&&!f.elements.eligible.value){bad('Please answer the eligibility question to continue.');return false}return true};
+$$('nav.steps button').forEach(b=>b.onclick=()=>{if(+b.dataset.go===page||canLeave())show(+b.dataset.go)});
 $('#back').onclick=()=>show(page-1);
-$('#next').onclick=()=>{if(!validate()){$('#status').className='status bad';$('#status').textContent='Please fix the highlighted values first.';return}
- if(page===0&&f.elements.eligible.value==='No'){submit(true);return}
- if(page<3)show(page+1);else submit(false)};
+$('#next').onclick=()=>{if(!canLeave())return;if(page===0&&f.elements.eligible.value==='No')return submit(true);if(page<N-1)show(page+1);else submit(false)};
 
-const LABELS=[['Eligibility',[['eligible','Eligible']]],
- ['About you',[['age','Age'],['sex','Sex'],['fellow_year','Fellowship year'],['work_hours','Typical weekly hours'],['call','Call types'],['overnights','Overnight nights'],['assignment','Main assignment']]],
- ['Wellbeing',[...W5.map((s,i)=>['who5_'+(i+1),s]),['who5_raw','WHO-5 raw score (0–25)'],['who5_pct','WHO-5 percentage (0–100)'],['productivity','Productivity (0–10)'],['concentration','Concentration (0–10)']]],
- ['Wearable',[['device','Device'],['device_model','Model'],['device_app','Phone app'],['week_end','Week ending'],['wear_days','Days worn / 7'],['wear_nights','Nights worn / 7'],['steps','Steps/day'],['hr','Average HR'],['hrv','Average HRV (ms)'],['sleep','Time asleep'],['stand','Stand hours/day'],['rhr','Resting HR'],['hrv_label','HRV label'],['stand_label','Standing label']]]];
-const disp=(a,k)=>{const na={age:'age_pna',week_end:'week_end_na',steps:'steps_na',hr:'hr_na',hrv:'hrv_na',stand:'stand_na',rhr:'rhr_na',sleep:'sleep_na'};
- if(na[k]&&a[na[k]])return k==='age'?'Prefer not to answer':k==='week_end'?'No weekly view':'Unavailable';
- if((k==='productivity'||k==='concentration')&&a[k+'_dnw'])return 'Did not work';
- if(k==='wear_days'||k==='wear_nights'){if(a.wear_unsure)return 'Unsure'}
- if(k==='sleep'){return a.sleep_h===''&&a.sleep_m===''?'—':`${a.sleep_h||0} h ${a.sleep_m||0} min`}
- const v=a[k];if(Array.isArray(v))return v.length?v.join(', '):'—';return v===''||v==null?'—':String(v)};
-const renderReview=()=>{const a={...collect(),...(s=>({who5_raw:s.raw,who5_pct:s.pct}))(score(collect()))};
- $('#rev').innerHTML=LABELS.map(([h,rows])=>`<h3>${h}</h3><dl class="rev">${rows.map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(disp(a,k))}</dd>`).join('')}</dl>`).join('')};
+// ---------- review ----------
+const disp=(k,a)=>{const s=SPEC[k],v=a[k];
+ if(a[k+'_na'])return 'Not applicable';if(a[k+'_dnw'])return 'Did not work';if((k==='days_worn'||k==='nights_worn')&&a.worn_unsure)return 'Unsure';
+ if(Array.isArray(v))return v.length?v.join(', '):'—';if(s&&s.t==='bool')return v?'Yes':'—';
+ if(v===''||v==null)return '—';if(s&&s.t==='unitnum')return `${v} ${a[k+'_unit']||''}`;
+ if(s&&s.t==='choice'){for(const ins of S.INSTRUMENTS){const it=ins.items.find(i=>i.key===k);if(it)return it.opts.find(o=>String(o.v)===v)?.label??v}}
+ return String(v)};
+const renderReview=()=>{const a=collect(),sc=score(a),out=[];
+ for(const s of S.SECTIONS){const rows=[];
+  for(const q of s.qs){
+   if(q.type==='note')continue;
+   if(q.type==='who5'){S.WHO5.forEach((w,i)=>rows.push([w,disp('who5_'+(i+1),a)]));rows.push(['WHO-5 score (0–100)',sc.pct===''?'— (needs all five)':sc.pct]);continue}
+   if(q.type==='instruments'){S.INSTRUMENTS.forEach(ins=>ins.items.forEach(it=>rows.push([it.text,disp(it.key,a)])));continue}
+   if(q.type==='wear'){for(const r of S.WEAR_ROWS){const cells=S.WEAR_COLS.map(([c,cl])=>{let v;if(r.hm){const h=a['w_sleep_h_'+c],m=a['w_sleep_m_'+c];v=h||m?`${h||0} h ${m||0} min`:''}else if(r.times){const b=a['w_bed_'+c],w=a['w_wake_'+c];v=b||w?`${b||'—'} / ${w||'—'}`:''}else v=a[`w_${r.k}_${c}`];return v?`${cl}: ${v}`:''}).filter(Boolean);if(cells.length)rows.push([r.label,cells.join(' · ')])}continue}
+   if(q.type==='group'){q.parts.forEach(p=>{if(p.type==='flag')return;rows.push([`${q.n}. ${p.text}`,disp(p.key,a)])});continue}
+   if(q.show&&a[q.show.key]!==q.show.eq)continue;
+   rows.push([(q.n&&q.n!=='E'?q.n+'. ':'')+(q.key==='eligible'?'Eligible':q.text),disp(q.key,a)])}
+  out.push(`<h3>${esc(s.id.replace('D2','D'))} / ${esc(s.title)}</h3><dl class="rev">${rows.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`)}
+ $('#rev').innerHTML=out.join('')};
 
-// storage: anonymous respondent id kept in this browser; resubmitting updates the same row
-const IDKEY='cardfellow-survey-rid-v1';
+// ---------- submit ----------
 let rid=null;try{rid=localStorage.getItem(IDKEY)}catch(e){}
-if(!rid){rid=(crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2));try{localStorage.setItem(IDKEY,rid)}catch(e){}}
+if(!rid){rid=crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);try{localStorage.setItem(IDKEY,rid)}catch(e){}}
 const submit=async inelig=>{const st=$('#status');st.className='status';
- const a=collect(),s=score(a);const hp=a.website;delete a.website;
- const rec={...a,who5_raw:s.raw,who5_pct:s.pct,completed:!inelig};
+ const a=collect(),sc=score(a);const rec={...a,who5_raw:sc.raw,who5_pct:sc.pct,completed:!inelig};
  $('#next').disabled=true;st.textContent='Submitting…';
- try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid,website:hp,answers:rec})});
+ try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid,website:f.elements.website.value,answers:rec})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('HTTP '+r.status))}
-  try{localStorage.setItem(DKEY,JSON.stringify(collect()));localStorage.setItem(DKEY+'-sent','1')}catch(e){}
-  $('#main').hidden=true;$('#thanks').hidden=false;$('#thanks').querySelector('h2').textContent=inelig?'Thank you for your time.':'Thank you — your response was submitted.';window.scrollTo({top:0})}
- catch(e){st.className='status bad';st.textContent='Could not submit ('+e.message+'). Please check your connection and try again — your answers are kept on this device.'}
+  try{localStorage.setItem(DKEY,JSON.stringify(collect()));localStorage.setItem(SENT,'1')}catch(e){}
+  $('#main').hidden=true;$('#thanks').hidden=false;$('#thx').textContent=inelig?'Thank you for your time.':'Thank you for participating.';window.scrollTo({top:0})}
+ catch(e){bad('Could not submit ('+e.message+'). Please check your connection and try again — your answers are kept on this device.')}
  finally{$('#next').disabled=false}};
 $('#reedit').onclick=()=>{$('#thanks').hidden=true;$('#main').hidden=false;show(0)};
-try{if(localStorage.getItem(DKEY+'-sent')){$('#main').hidden=true;$('#thanks').hidden=false;$('#thanks').querySelector('h2').textContent='You already submitted this survey.'}}catch(e){}
 
-syncNA();show(0);
+try{restore(JSON.parse(localStorage.getItem(DKEY)||'null'))}catch(e){}
+sync();show(0);
+try{if(localStorage.getItem(SENT)){$('#main').hidden=true;$('#thanks').hidden=false;$('#thx').textContent='You already submitted this survey.'}}catch(e){}
 }
 </script>
 </body>

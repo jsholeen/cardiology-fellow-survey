@@ -1,23 +1,52 @@
-# Cardiology Fellow Wellbeing Survey
+# BEAT-WELL
 
-A one-time, anonymous web survey for U.S. general cardiology fellows, in three parts:
+**Wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows.**
+A national cross-sectional study using a one-time, anonymous web questionnaire for U.S. general cardiovascular disease fellows.
 
-1. **About you**: eligibility, age, sex, fellowship year, work hours, call and main assignment
-2. **Wellbeing and functioning at work**: WHO-5 plus 0–10 productivity and concentration ratings
-3. **Wearable and phone health data**: weekly averages copied from the fellow's wearable app
+| Section | Content |
+| --- | --- |
+| A | Eligibility, demographics and baseline health (Q1–6) |
+| B | Fellowship and work environment (Q7–17) |
+| C | Lifestyle and personal habits (Q18–29) |
+| D | WHO-5, plus exploratory wellbeing and functioning items (Q30–35) |
+| D (continued) | Validated secondary measures (PROMIS Global Health v1.2, single-item burnout), plus Q36 |
+| E | Wearable-derived metrics: device, dates and coverage, a 14-metric table (14 days / week 1 / week 2), app labels (Q37–39) |
+| F | Digital health engagement (Q40–46) |
 
-No account or login is needed to take it. Answers save to a Postgres database. The survey owner sees them at `/admin` (password protected) and can download a CSV.
+No account or login is needed to take the survey. Answers save to a Postgres database. The study team sees them at `/admin` (password protected) and can download a CSV.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `public/index.html` | The survey (static page) |
+| `public/schema.js` | **The questionnaire definition.** Every question, option, range and table row lives here. The page builds itself from it and the server validates against it. |
+| `public/index.html` | The survey page |
 | `public/admin.html` | Responses table and CSV download, at `/admin` |
 | `api/submit.js` | `POST /api/submit`: validates and saves one response |
 | `api/responses.js` | `GET /api/responses[?format=csv]`: needs the admin password |
-| `lib/fields.js` | Every allowed field and its valid values or range. The server drops anything else. |
+| `lib/fields.js` | Server validation built from `schema.js` |
 | `lib/db.js` | Database connection. Creates the `responses` table on first use. |
+
+## Adding the validated instruments (required before launch)
+
+The protocol reserves Section D (continued) for the official **PROMIS Global Health v1.2** (10 items) and a validated **single-item burnout measure** (Dolan et al., J Gen Intern Med. 2015;30:582–587), each with its original wording, response options and scoring. These are **not** included in this repository. Until they are added, the survey shows a "Draft — not for distribution" banner.
+
+To add them, fill the `INSTRUMENTS` array near the top of `public/schema.js`, copying the wording and response values exactly from the licensed source (HealthMeasures for PROMIS):
+
+```js
+const INSTRUMENTS = [
+  { id: 'promis', title: 'PROMIS Global Health v1.2', note: 'optional instructions',
+    source: 'optional citation line shown under the items',
+    items: [
+      { key: 'promis_g01', text: '<official item wording>',
+        opts: [ { v: 5, label: '<official label>' }, /* ... */ ] },
+      /* ... */
+    ] },
+  { id: 'burnout', title: '<measure name>', items: [ /* ... */ ] },
+];
+```
+
+Each item becomes its own CSV column, holding the response value `v`. Scoring (for example PROMIS T-scores) is left to analysis, so the official scoring tables are used unchanged. Once the array has at least one instrument, the draft banner disappears.
 
 ## Deploy on Vercel
 
@@ -36,4 +65,4 @@ No account or login is needed to take it. Answers save to a Postgres database. T
 
 ## CSV columns
 
-One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, then each field in `lib/fields.js`. Multi-select call types are separated by `; `. Yes/no flags are `1`/`0`. The `_na`, `_pna`, `_dnw` and `_unsure` flags mark "Unavailable", "Prefer not to answer", "Did not work" and "Unsure".
+One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, `completed`, then every field in `public/schema.js`, in questionnaire order. Wearable table cells are named `w_<metric>_<column>`, where the column is `14`, `w1` or `w2` (for example `w_rhr_14`, `w_steps_w1`). Sleep is split into `w_sleep_h_*` and `w_sleep_m_*`, and bedtime and wake time into `w_bed_*` and `w_wake_*` (24-hour HH:MM). Height and weight have `_unit` columns, so convert units in analysis. Multi-select answers are separated by `; `. Yes/no flags are `1`/`0`. `commute_na` marks "Not applicable", the `_dnw` flags mark "Did not work", and `worn_unsure` marks "Unsure" for days and nights worn.

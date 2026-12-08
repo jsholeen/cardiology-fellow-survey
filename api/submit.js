@@ -6,7 +6,7 @@ const ID = /^[A-Za-z0-9-]{8,64}$/;
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'POST only' }); }
   const body = typeof req.body === 'string' ? safeParse(req.body) : req.body;
-  if (!body || JSON.stringify(body).length > 20000) return res.status(400).json({ error: 'bad request' });
+  if (!body || JSON.stringify(body).length > 60000) return res.status(400).json({ error: 'bad request' });
   if (body.website) return res.status(200).json({ ok: true }); // honeypot: silently ignore bots
   if (!ID.test(String(body.id || ''))) return res.status(400).json({ error: 'bad respondent id' });
   let answers;

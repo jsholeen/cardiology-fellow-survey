@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { db } = require('../lib/db');
-const { FIELDS } = require('../lib/fields');
+const { KEYS } = require('../lib/fields');
 
 function authorized(req) {
   const want = process.env.ADMIN_PASSWORD || '';
@@ -11,7 +11,7 @@ function authorized(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
-const COLS = ['respondent', 'submitted_at', 'updated_at', 'edits', ...Object.keys(FIELDS)];
+const COLS = ['respondent', 'submitted_at', 'updated_at', 'edits', ...KEYS];
 
 function csvCell(v) {
   if (Array.isArray(v)) v = v.join('; ');
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     }));
     if (req.query.format === 'csv') {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-      res.setHeader('Content-Disposition', 'attachment; filename="cardiology-fellow-survey.csv"');
+      res.setHeader('Content-Disposition', 'attachment; filename="beat-well-responses.csv"');
       return res.status(200).send('﻿' + [COLS.join(','), ...out.map(r => COLS.map(c => csvCell(r[c])).join(','))].join('\n'));
     }
     return res.status(200).json({ columns: COLS, rows: out });

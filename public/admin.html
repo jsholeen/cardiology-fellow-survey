@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Survey Responses</title>
+<title>BEAT-WELL Responses</title>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10161c);--paper:light-dark(#f6f7f8,#171f27);--ink:light-dark(#14202b,#e8edf1);--mute:light-dark(#5a6772,#9aa8b3);--line:light-dark(#d9dee2,#2c3843);--acc:light-dark(#b3122e,#ff6b80)}
@@ -31,7 +31,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <div class="wrap">
  <h1>Survey responses</h1>
- <p class="mute">Cardiology Fellow Wellbeing Survey · respondents are numbered in order of first submission; no names are stored.</p>
+ <p class="mute">BEAT-WELL · respondents are numbered in order of first submission; no names are stored.</p>
  <form class="row" id="login"><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password"><button class="btn pri">Show responses</button><span id="err" role="status"></span></form>
  <div id="out" hidden>
   <div class="stats" id="stats"></div>
@@ -55,7 +55,7 @@ const load=async()=>{$('#err').textContent='Loading…';
 $('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;load()};
 $('#refresh').onclick=load;
 $('#logout').onclick=()=>{pw='';try{sessionStorage.removeItem('svy-admin')}catch(e){}$('#out').hidden=true;$('#login').hidden=false;$('#pw').value=''};
-$('#dl').onclick=async()=>{try{const b=await (await get('csv')).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cardiology-fellow-survey-'+new Date().toLocaleDateString('en-CA')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){$('#err').textContent=e.message}};
+$('#dl').onclick=async()=>{try{const b=await (await get('csv')).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='beat-well-responses-'+new Date().toLocaleDateString('en-CA')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){$('#err').textContent=e.message}};
 if(pw)load();
 }
 </script>
