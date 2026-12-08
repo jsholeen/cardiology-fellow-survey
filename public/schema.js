@@ -51,7 +51,25 @@
           opts: Array.from({ length: 11 }, (_, i) => ({ v: String(i), label: i === 0 ? '0 – No pain' : i === 10 ? '10 – Worst pain imaginable' : String(i) })) },
       ],
     },
-    // Single-item burnout measure (Dolan et al., J Gen Intern Med 2015) goes here, with id: 'burnout'.
+    {
+      id: 'burnout',
+      title: 'Burnout',
+      // Entered from the published measure but NOT yet checked against the source article.
+      // Compare the stem and all five options, then set verified: true.
+      verified: false,
+      source: 'Single-item burnout measure. Dolan ED, et al. J Gen Intern Med. 2015;30:582–587. doi:10.1007/s11606-014-3112-6.',
+      // Stored as 1–5; a score of 3 or higher is commonly classified as burnout.
+      items: [
+        { key: 'burnout', id: 'Burnout', text: 'Overall, based on your definition of burnout, how would you rate your level of burnout?',
+          opts: [
+            { v: '1', label: 'I enjoy my work. I have no symptoms of burnout.' },
+            { v: '2', label: 'Occasionally I am under stress, and I don’t always have as much energy as I once did, but I don’t feel burned out.' },
+            { v: '3', label: 'I am definitely burning out and have one or more symptoms of burnout, such as physical and emotional exhaustion.' },
+            { v: '4', label: 'The symptoms of burnout that I’m experiencing won’t go away. I think about frustration at work a lot.' },
+            { v: '5', label: 'I feel completely burned out and often wonder if I can go on. I am at the point where I may need some changes or may need to seek some sort of help.' },
+          ] },
+      ],
+    },
   ];
   const ready = () => REQUIRED.every(id => INSTRUMENTS.some(i => i.id === id && i.verified));
 

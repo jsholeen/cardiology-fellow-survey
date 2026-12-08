@@ -32,7 +32,7 @@ No account or login is needed to take the survey. Answers save to a Postgres dat
 The protocol reserves Section D (continued) for the official **PROMIS Global Health v1.2** (10 items) and a validated **single-item burnout measure** (Dolan et al., J Gen Intern Med. 2015;30:582–587), each with its original wording, response options and scoring. Both live in the `INSTRUMENTS` array near the top of `public/schema.js`.
 
 - **PROMIS Global Health v1.2**: added, but marked `verified: false`. The wording was entered from the published form, not copied from the official HealthMeasures PDF. Compare every item stem and response option against the PDF, correct any difference, then set `verified: true`.
-- **Single-item burnout measure**: not added yet. Add it as an entry with `id: 'burnout'`.
+- **Single-item burnout measure** (Dolan et al.): added, also marked `verified: false`. Check the stem and all five options against the article, then set `verified: true`. It is stored as `1`–`5` in the `burnout` column; a score of 3 or higher is commonly classified as burnout.
 
 The survey shows a "Draft — not for distribution" banner until every instrument listed in `REQUIRED` is present and marked `verified: true`.
 
