@@ -1,0 +1,10 @@
+{
+  "name": "cardiology-fellow-survey",
+  "private": true,
+  "version": "1.0.0",
+  "description": "One-time wellbeing and wearable-data survey for general cardiology fellows.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}

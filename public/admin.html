@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Survey Responses</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161c);--paper:light-dark(#f6f7f8,#171f27);--ink:light-dark(#14202b,#e8edf1);--mute:light-dark(#5a6772,#9aa8b3);--line:light-dark(#d9dee2,#2c3843);--acc:light-dark(#b3122e,#ff6b80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+h1{font:600 clamp(26px,4vw,36px)/1.1 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+input{font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:16em}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 18px}
+.stat{background:var(--paper);border-radius:10px;padding:12px 16px;min-width:150px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{position:sticky;top:0;background:var(--paper)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+#err{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Survey responses</h1>
+ <p class="mute">Cardiology Fellow Wellbeing Survey · respondents are numbered in order of first submission; no names are stored.</p>
+ <form class="row" id="login"><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password"><button class="btn pri">Show responses</button><span id="err" role="status"></span></form>
+ <div id="out" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="row"><button class="btn pri" id="dl" type="button">Download CSV</button><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="logout" type="button">Lock</button></div>
+  <div class="scroll"><table id="tbl"></table></div>
+ </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pw='';try{pw=sessionStorage.getItem('svy-admin')||''}catch(e){}
+const get=async fmt=>{const r=await fetch('/api/responses'+(fmt?'?format='+fmt:''),{headers:{'x-admin-password':pw}});if(r.status===401)throw new Error('Wrong password (or ADMIN_PASSWORD is not set in Vercel).');if(!r.ok)throw new Error('Server error '+r.status);return r};
+const load=async()=>{$('#err').textContent='Loading…';
+ try{const {columns,rows}=await (await get()).json();$('#err').textContent='';try{sessionStorage.setItem('svy-admin',pw)}catch(e){}
+  $('#login').hidden=true;$('#out').hidden=false;
+  const done=rows.filter(r=>r.completed),w=done.map(r=>r.who5_pct).filter(v=>v!=null),avg=w.length?Math.round(w.reduce((a,b)=>a+b,0)/w.length):'—',low=w.filter(v=>v<=50).length;
+  $('#stats').innerHTML=[['Responses',rows.length],['Completed',done.length],['Ineligible',rows.length-done.length],['Mean WHO-5 %',avg],['WHO-5 ≤ 50',w.length?`${low} of ${w.length}`:'—']].map(([l,v])=>`<div class="stat"><span class="mute">${l}</span><b>${esc(v)}</b></div>`).join('');
+  $('#tbl').innerHTML=rows.length?`<thead><tr>${columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${columns.map(c=>{let v=r[c];if(Array.isArray(v))v=v.join('; ');if(v===true)v='yes';if(v===false)v='';if(c.endsWith('_at')&&v)v=String(v).slice(0,16).replace('T',' ');return `<td class="${typeof r[c]==='number'?'n':''}">${esc(v??'')}</td>`}).join('')}</tr>`).join('')}</tbody>`:'<tbody><tr><td>No responses yet.</td></tr></tbody>'}
+ catch(e){$('#login').hidden=false;$('#out').hidden=true;$('#err').textContent=e.message}};
+$('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;load()};
+$('#refresh').onclick=load;
+$('#logout').onclick=()=>{pw='';try{sessionStorage.removeItem('svy-admin')}catch(e){}$('#out').hidden=true;$('#login').hidden=false;$('#pw').value=''};
+$('#dl').onclick=async()=>{try{const b=await (await get('csv')).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cardiology-fellow-survey-'+new Date().toLocaleDateString('en-CA')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){$('#err').textContent=e.message}};
+if(pw)load();
+}
+</script>
+</body>
+</html>
