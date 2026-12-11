@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BEAT-WELL Survey</title>
-<meta name="description" content="BEAT-WELL: wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows. A one-time national questionnaire.">
+<meta name="description" content="BEAT-WELL: wearable-derived digital health metrics and wellbeing among residents and fellows. A one-time national questionnaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,8 @@ section.pg{display:none}section.pg.on{display:block}
 .opt input:disabled+span{opacity:.45}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 input[type=number],input[type=text],input[type=date],input[type=time],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:8em}
-input[type=text]{width:18em;max-width:100%}input[type=date]{width:11.5em}input[type=time]{width:8.5em}
+input[type=text]{width:18em;max-width:100%}
+select{font:inherit;font-size:16px;min-height:44px;padding:8px 36px 8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:22em;max-width:100%}select:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}input[type=date]{width:11.5em}input[type=time]{width:8.5em}
 textarea{width:100%;min-height:120px;resize:vertical}
 input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
 input:disabled{opacity:.45}input[aria-invalid=true]{border-color:var(--acc)}
@@ -111,7 +112,7 @@ dl.rev dt{color:var(--mute);padding-right:12px}dl.rev dd{font-weight:600;overflo
 <div class="wrap">
 <header>
  <h1>BEAT-WELL</h1>
- <p class="sub">Wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows</p>
+ <p class="sub">Wearable-derived digital health metrics and wellbeing among residents and fellows</p>
  <p class="meta">National cross-sectional study · One-time questionnaire</p>
 </header>
 
@@ -141,6 +142,7 @@ const PAGES=[...S.SECTIONS,{id:'✓',tab:'Review',title:'Review and submit',revi
 const opt=(type,name,v,label,attrs='')=>`<label class="opt"><input type="${type}" name="${esc(name)}" value="${esc(v)}" ${attrs}><span>${esc(label??v)}</span></label>`;
 const numIn=(name,q,aria)=>`<input type="number" name="${name}" inputmode="${q&&!q.dec?'numeric':'decimal'}" aria-label="${esc(aria)}">`;
 const body=q=>{switch(q.type){
+ case 'select':return `<select name="${q.key}" aria-label="${esc(q.text)}"><option value="">Select…</option>${q.opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
  case 'radio':return `<div class="opts">${q.opts.map(o=>opt('radio',q.key,o,q.labels?.[o])).join('')}</div>`;
  case 'check':return `<div class="opts" data-multi="${q.key}" ${q.max?`data-max="${q.max}"`:''}>${q.opts.map(o=>opt('checkbox',q.key,o,o,q.excl?.includes(o)?'data-excl':'')).join('')}</div>`;
  case 'num':return `<div class="row">${numIn(q.key,q,q.text)}<span class="unit">${esc(q.unit)}</span>${q.na?opt('checkbox',q.key+'_na','1',q.na,`data-clears="${q.key}"`):''}</div>`;
@@ -170,7 +172,7 @@ const question=q=>{
  if(q.type==='note')return `<p class="note">${esc(q.text)}</p>`;
  if(q.type==='who5')return who5();
  if(q.type==='instruments')return instruments();
- const inner=q.type==='wear'?wearTable(q):head(q)+(q.type==='group'?q.parts.map(p=>`<div class="part">${p.type==='flag'?'':`<div class="pl">${esc(p.text)}</div>`}${body(p)}</div>`).join(''):body(q));
+ const inner=q.type==='wear'?wearTable(q):head(q)+(q.type==='group'?q.parts.map(p=>`<div class="part" ${p.show?`data-show="${p.show.key}" data-eq="${esc(p.show.eq)}"`:''}>${p.type==='flag'?'':`<div class="pl">${esc(p.text)}</div>`}${body(p)}</div>`).join(''):body(q));
  return `<div class="q" ${q.key==='eligible'?'id="q-elig"':''} ${q.show?`data-show="${q.show.key}" data-eq="${esc(q.show.eq)}"`:''}>${inner}<div class="err"></div></div>`};
 $('#pages').innerHTML=PAGES.map((s,i)=>`<section class="pg" data-p="${i}"><h2>${s.review?'':esc(s.id.replace('D2','D'))+' / '}${esc(s.title)}${s.id==='D2'?' (continued)':''}</h2>${s.intro?`<div class="intro">${esc(s.intro)}</div>`:''}${s.review?`<p>Check your answers. Use the section tabs to change anything. Skipped questions show as “—”.</p><div class="rev" id="rev"></div><p style="color:var(--mute);font-size:15px;margin-top:18px">No name or email is collected. Answers are kept on this device until you submit, so you can come back and edit them from the same browser.</p>`:(s.qs||[]).map(question).join('')}${i===0?`<div class="card" id="inelig" hidden><h2>Thank you</h2><p>Based on your answer, you are not eligible for this survey. Choose “Finish” to record that, or change your answer above if you selected “No” by mistake.</p></div>`:''}</section>`).join('');
 $('#steps').innerHTML=PAGES.map((s,i)=>`<button type="button" data-go="${i}"><b>${s.review?'✓':esc(s.id==='D2'?'D+':s.id)}</b>${esc(s.tab)}</button>`).join('');
@@ -189,7 +191,7 @@ const collect=()=>{const a={};for(const el of f.elements){if(!el.name||el.name==
 const restore=a=>{if(!a)return;for(const el of f.elements){if(!el.name||!(el.name in a))continue;const v=a[el.name];
  if(el.type==='checkbox'&&el.closest('[data-multi]'))el.checked=Array.isArray(v)&&v.includes(el.value);
  else if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=String(v)===el.value;else el.value=v??''}sync()};
-const clearIn=root=>$$('input,textarea',root).forEach(i=>{if(i.type==='checkbox'||i.type==='radio')i.checked=false;else i.value=''});
+const clearIn=root=>$$('input,textarea,select',root).forEach(i=>{if(i.type==='checkbox'||i.type==='radio')i.checked=false;else i.value=''});
 const sync=()=>{
  $$('[data-clears]').forEach(cb=>cb.dataset.clears.split(',').forEach(n=>{const i=f.elements[n];if(!i)return;if(cb.checked){i.value='';i.disabled=true}else i.disabled=false}));
  $$('[data-disables]').forEach(cb=>$$(`[name="${cb.dataset.disables}"]`).forEach(r=>{if(cb.checked)r.checked=false;r.disabled=cb.checked}));
@@ -249,7 +251,7 @@ const renderReview=()=>{const a=collect(),sc=score(a),out=[];
    if(q.type==='who5'){S.WHO5.forEach((w,i)=>rows.push([w,disp('who5_'+(i+1),a)]));rows.push(['WHO-5 score (0–100)',sc.pct===''?'— (needs all five)':sc.pct]);continue}
    if(q.type==='instruments'){S.INSTRUMENTS.forEach(ins=>ins.items.forEach(it=>rows.push([it.text,disp(it.key,a)])));continue}
    if(q.type==='wear'){for(const r of S.WEAR_ROWS){const cells=S.WEAR_COLS.map(([c,cl])=>{let v;if(r.hm){const h=a['w_sleep_h_'+c],m=a['w_sleep_m_'+c];v=h||m?`${h||0} h ${m||0} min`:''}else if(r.times){const b=a['w_bed_'+c],w=a['w_wake_'+c];v=b||w?`${b||'—'} / ${w||'—'}`:''}else v=a[`w_${r.k}_${c}`];return v?`${cl}: ${v}`:''}).filter(Boolean);if(cells.length)rows.push([r.label,cells.join(' · ')])}continue}
-   if(q.type==='group'){q.parts.forEach(p=>{if(p.type==='flag')return;rows.push([`${q.n}. ${p.text}`,disp(p.key,a)])});continue}
+   if(q.type==='group'){q.parts.forEach(p=>{if(p.type==='flag'||(p.show&&a[p.show.key]!==p.show.eq))return;rows.push([`${q.n}. ${p.text}`,disp(p.key,a)])});continue}
    if(q.show&&a[q.show.key]!==q.show.eq)continue;
    rows.push([(q.n&&q.n!=='E'?q.n+'. ':'')+(q.key==='eligible'?'Eligible':q.text),disp(q.key,a)])}
   out.push(`<h3>${esc(s.id.replace('D2','D'))} / ${esc(s.title)}</h3><dl class="rev">${rows.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`)}
@@ -259,7 +261,7 @@ const renderReview=()=>{const a=collect(),sc=score(a),out=[];
 let rid=null;try{rid=localStorage.getItem(IDKEY)}catch(e){}
 if(!rid){rid=crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);try{localStorage.setItem(IDKEY,rid)}catch(e){}}
 const submit=async inelig=>{const st=$('#status');st.className='status';
- const a=collect(),sc=score(a);const rec={...a,who5_raw:sc.raw,who5_pct:sc.pct,completed:!inelig};
+ const a=collect(),sc=score(a);const rec={...a,who5_raw:sc.raw,who5_pct:sc.pct,completed:!inelig,form_version:S.FORM_VERSION};
  $('#next').disabled=true;st.textContent='Submitting…';
  try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid,website:f.elements.website.value,answers:rec})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('HTTP '+r.status))}

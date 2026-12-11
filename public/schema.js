@@ -12,6 +12,10 @@
   const text = (key, label, extra = {}) => ({ type: 'text', key, text: label, max: 80, ...extra });
   const group = (text, parts, extra = {}) => ({ type: 'group', text, parts, ...extra });
   const YN = ['Yes', 'No'];
+  const SPECIALTIES = ['Anesthesiology', 'Cardiology', 'Dermatology', 'Emergency medicine', 'Endocrinology', 'Family medicine', 'Gastroenterology', 'General surgery', 'Hematology/oncology', 'Infectious disease', 'Internal medicine', 'Nephrology', 'Neurology', 'Neurosurgery', 'Obstetrics and gynecology', 'Ophthalmology', 'Orthopaedic surgery', 'Otolaryngology', 'Pathology', 'Pediatrics', 'Physical medicine and rehabilitation', 'Psychiatry', 'Pulmonary/critical care', 'Radiation oncology', 'Radiology', 'Rheumatology', 'Surgical subspecialty', 'Urology', 'Other (please specify)'];
+  // Bump when questions change, so analysis can tell which form each respondent saw.
+  // 1 = cardiology-fellow pilot, 2 = BEAT-WELL cardiology fellows, 3 = residents and fellows, all specialties.
+  const FORM_VERSION = 3;
   const PNA = 'Prefer not to answer';
 
   // ---- Validated instruments (Section D, continued) ----
@@ -104,7 +108,7 @@
     {
       id: 'A', tab: 'Demographics', title: 'Demographics and baseline health',
       qs: [
-        radio('eligible', 'Eligibility. Are you 18 or older, currently a general cardiovascular disease fellow in the United States, and have you used a wearable in the past 14 days?', ['Yes', 'No'], { n: 'E', labels: { No: 'No (end survey)' } }),
+        radio('eligible', 'Eligibility. Are you 18 or older, currently a resident or fellow in an accredited U.S. graduate medical education program, and have you used a wearable in the past 14 days?', ['Yes', 'No'], { n: 'E', labels: { No: 'No (end survey)' } }),
         group('Age and sex', [
           num('age', 'Age', 18, 80, 'years'),
           radio('sex', 'Sex', ['Female', 'Male', 'Intersex/other', PNA]),
@@ -124,10 +128,15 @@
       ],
     },
     {
-      id: 'B', tab: 'Fellowship', title: 'Fellowship and work environment',
+      id: 'B', tab: 'Training', title: 'Training and work environment',
       intro: 'Unless otherwise specified, answer for the past 14 complete days.',
       qs: [
-        radio('fellow_year', 'Fellowship year', ['First', 'Second', 'Third', 'Other']),
+        group('Training level, specialty and year', [
+          { type: 'select', key: 'training_level', text: 'Level of training', opts: ['Resident', 'Fellow'] },
+          { type: 'select', key: 'specialty', text: 'Specialty', opts: SPECIALTIES },
+          text('specialty_other', 'Specialty (please specify)', { show: { key: 'specialty', eq: 'Other (please specify)' } }),
+          { type: 'select', key: 'training_year', text: 'Training year', opts: ['PGY-1', 'PGY-2', 'PGY-3', 'PGY-4', 'PGY-5', 'PGY-6', 'PGY-7', 'PGY-8 or higher'] },
+        ]),
         group('Program setting and region', [
           radio('setting', 'Setting', ['University-based', 'Community-based', 'Other/unsure']),
           radio('region', 'Region', ['Northeast', 'Midwest', 'South', 'West', 'Other/unsure']),
@@ -164,7 +173,7 @@
         num('social_hours', 'Time socializing with friends or family outside work', 0, 168, 'hours/week', { dec: true }),
         scale('social_support', 'Perceived social support', 'None', 'Excellent'),
         scale('disconnect', 'Ability to mentally disconnect from work during time off', 'Not at all', 'Completely'),
-        scale('healthy_habits', 'Ability to maintain healthy habits during fellowship', 'Not at all', 'Very well'),
+        scale('healthy_habits', 'Ability to maintain healthy habits during training', 'Not at all', 'Very well'),
       ],
     },
     {
@@ -221,8 +230,8 @@
         radio('habit_changed', 'Has wearable feedback changed your health habits?', ['Yes', 'No', 'Unsure']),
         check('habits', 'If yes, which habits? (select all)', ['Sleep duration/timing', 'Exercise', 'Recovery/rest', 'Stress management', 'Diet', 'Other'], { show: { key: 'habit_changed', eq: 'Yes' } }),
         radio('future_program', 'Would you participate in a future personalized wearable-guided wellness program?', ['Yes', 'No', 'Maybe']),
-        check('barriers', 'Biggest barriers to maintaining your health during fellowship (select up to three)', ['Workload/time', 'Overnight call/sleep disruption', 'Fatigue', 'Food access', 'Family obligations', 'Cost', 'Motivation', 'Other'], { max: 3 }),
-        { type: 'textarea', key: 'improve', text: 'What change would most improve your ability to stay healthy and enjoy life during fellowship? (optional)', max: 1500 },
+        check('barriers', 'Biggest barriers to maintaining your health during training (select up to three)', ['Workload/time', 'Overnight call/sleep disruption', 'Fatigue', 'Food access', 'Family obligations', 'Cost', 'Motivation', 'Other'], { max: 3 }),
+        { type: 'textarea', key: 'improve', text: 'What change would most improve your ability to stay healthy and enjoy life during training? (optional)', max: 1500 },
       ],
     },
   ];
@@ -240,7 +249,7 @@
     const out = [];
     const add = (q, label) => {
       switch (q.type) {
-        case 'radio': out.push({ key: q.key, t: 'choice', values: q.opts, label }); break;
+        case 'radio': case 'select': out.push({ key: q.key, t: 'choice', values: q.opts, label }); break;
         case 'check': out.push({ key: q.key, t: 'multi', values: q.opts, max: q.max, label }); break;
         case 'num':
           out.push({ key: q.key, t: 'num', min: q.min, max: q.max, int: !q.dec, label });
@@ -280,7 +289,7 @@
     return out;
   }
 
-  const S = { SECTIONS, WHO5, WEAR_ROWS, WEAR_COLS, INSTRUMENTS, REQUIRED, ready, fields, version: 2 };
+  const S = { FORM_VERSION, SECTIONS, WHO5, WEAR_ROWS, WEAR_COLS, INSTRUMENTS, REQUIRED, ready, fields, version: 2 };
   if (typeof module === 'object' && module.exports) module.exports = S;
   else root.SURVEY = S;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

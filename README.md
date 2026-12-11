@@ -1,12 +1,12 @@
 # BEAT-WELL
 
-**Wearable-derived digital health metrics and wellbeing among cardiovascular disease fellows.**
-A national cross-sectional study using a one-time, anonymous web questionnaire for U.S. general cardiovascular disease fellows.
+**Wearable-derived digital health metrics and wellbeing among residents and fellows.**
+A national cross-sectional study using a one-time, anonymous web questionnaire for residents and fellows in U.S. graduate medical education programs, in any specialty.
 
 | Section | Content |
 | --- | --- |
 | A | Eligibility, demographics and baseline health (Q1–6) |
-| B | Fellowship and work environment (Q7–17) |
+| B | Training level, specialty and year, and work environment (Q7–17) |
 | C | Lifestyle and personal habits (Q18–29) |
 | D | WHO-5, exploratory wellbeing and functioning items, and lifestyle sustainability (Q30–36) |
 | D (continued) | Validated secondary measures (PROMIS Global Health v1.2, single-item burnout) |
@@ -56,3 +56,17 @@ Answers are stored as the response label (for example `Very good`), or as `0`–
 ## CSV columns
 
 One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, `completed`, then every field in `public/schema.js`, in questionnaire order. Wearable table cells are named `w_<metric>_<column>`, where the column is `14`, `w1` or `w2` (for example `w_rhr_14`, `w_steps_w1`). Sleep is split into `w_sleep_h_*` and `w_sleep_m_*`, and bedtime and wake time into `w_bed_*` and `w_wake_*` (24-hour HH:MM). Height and weight have `_unit` columns, so convert units in analysis. Multi-select answers are separated by `; `. Yes/no flags are `1`/`0`. `commute_na` marks "Not applicable", the `_dnw` flags mark "Did not work", and `worn_unsure` marks "Unsure" for days and nights worn.
+
+## Form versions and early responses
+
+Each response records the version of the form it was submitted on, in `form_version`:
+
+| Version | Who it was for |
+| --- | --- |
+| 1 | Pilot, cardiology fellows only |
+| 2 | BEAT-WELL, general cardiovascular disease fellows only |
+| 3 | BEAT-WELL, residents and fellows in any specialty (current) |
+
+Responses saved before version 3 have no stored `form_version`. The export works it out from the fields they contain. Those respondents all qualified as cardiology fellows, so the export fills in `training_level = Fellow` and `specialty = Cardiology` for them and sets `backfilled = 1`. Nothing in the database is changed. Their original `fellow_year` answer (First / Second / Third / Other) is still exported, next to `training_year`. If an early respondent edits their answers, their `fellow_year` is kept.
+
+When you change questions in `public/schema.js`, increase `FORM_VERSION` there. If you remove a question that already has answers, add its key to `LEGACY` in `lib/fields.js`, so its stored answers are still exported.

@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { db } = require('../lib/db');
-const { KEYS } = require('../lib/fields');
+const { KEYS, LEGACY } = require('../lib/fields');
 
 function authorized(req) {
   const want = process.env.ADMIN_PASSWORD || '';
@@ -11,7 +11,23 @@ function authorized(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
-const COLS = ['respondent', 'submitted_at', 'updated_at', 'edits', ...KEYS];
+const COLS = ['respondent', 'submitted_at', 'updated_at', 'edits', 'backfilled', ...KEYS];
+for (const l of LEGACY) COLS.splice(COLS.indexOf(l.after) + 1, 0, l.key);
+
+// Responses saved before form version 3 came only from cardiology fellows (the eligibility
+// question said so), so their training level and specialty are filled in for export.
+// Nothing in the database is changed; `backfilled` = 1 marks these rows.
+function withDerived(a) {
+  const out = { ...a };
+  if (!out.form_version) out.form_version = 'rotation' in a ? 2 : 1;
+  out.backfilled = false;
+  if ((out.form_version < 3 || out.fellow_year) && !out.training_level && !out.specialty) {
+    out.training_level = 'Fellow';
+    out.specialty = 'Cardiology';
+    out.backfilled = true;
+  }
+  return out;
+}
 
 function csvCell(v) {
   if (Array.isArray(v)) v = v.join('; ');
@@ -33,7 +49,7 @@ module.exports = async (req, res) => {
       submitted_at: new Date(r.submitted_at).toISOString(),
       updated_at: new Date(r.updated_at).toISOString(),
       edits: r.edits,
-      ...r.answers,
+      ...withDerived(r.answers),
     }));
     if (req.query.format === 'csv') {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
