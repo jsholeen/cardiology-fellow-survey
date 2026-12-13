@@ -194,7 +194,10 @@ const sync=()=>{
  $$('[data-disables]').forEach(cb=>$$(`[name="${cb.dataset.disables}"]`).forEach(r=>{if(cb.checked)r.checked=false;r.disabled=cb.checked}));
  $$('[data-show]').forEach(q=>{const on=f.elements[q.dataset.show]?.value===q.dataset.eq;q.hidden=!on;if(!on)clearIn(q)});
  const no=f.elements.eligible.value==='No';$$('section[data-p="0"] .q').forEach(q=>{if(q.id!=='q-elig')q.hidden=no});$('#inelig').hidden=!no;
- $$('nav.steps button').forEach((b,i)=>{b.disabled=no&&i>0;b.style.opacity=no&&i>0?.4:''});updateBar()};
+ PAGES.forEach((s,i)=>{if(s.wearableOnly&&noWear())clearIn($(`section[data-p="${i}"]`))});
+ $$('nav.steps button').forEach((b,i)=>{const off=(no&&i>0)||skip(i);b.disabled=off;b.style.opacity=off?.4:''});updateBar()};
+const noWear=()=>f.elements.wearable_user.value==='No';
+const skip=i=>!!PAGES[i]?.wearableOnly&&noWear();
 const saveDraft=()=>{try{localStorage.setItem(DKEY,JSON.stringify(collect()))}catch(e){}};
 f.addEventListener('change',e=>{const t=e.target,box=t.closest('[data-multi]');
  if(box&&t.checked){$$('input',box).forEach(c=>{if(c!==t&&(t.hasAttribute('data-excl')||c.hasAttribute('data-excl')))c.checked=false});
@@ -229,10 +232,11 @@ const show=p=>{page=Math.max(0,Math.min(N-1,p));$$('section.pg').forEach(s=>s.cl
  if(page===N-1)renderReview();updateBar();$('#status').textContent='';window.scrollTo({top:$('#main').offsetTop-8})};
 const bad=m=>{$('#status').className='status bad';$('#status').textContent=m};
 const canLeave=()=>{if(!validate()){bad('Please fix the highlighted values first.');const e=$('.err:not(:empty)');if(e){const pg=+e.closest('section').dataset.p;if(pg!==page)show(pg);e.closest('.q').scrollIntoView({block:'center'})}return false}
- if(page===0&&!f.elements.eligible.value){bad('Please answer the eligibility question to continue.');return false}return true};
+ if(page===0&&!f.elements.eligible.value){bad('Please answer the eligibility question to continue.');return false}
+ if(page===0&&f.elements.eligible.value==='Yes'&&!f.elements.wearable_user.value){bad('Please say whether you have used a wearable in the past 14 days.');$('[name=wearable_user]').closest('.q').scrollIntoView({block:'center'});return false}return true};
 $$('nav.steps button').forEach(b=>b.onclick=()=>{if(+b.dataset.go===page||canLeave())show(+b.dataset.go)});
-$('#back').onclick=()=>show(page-1);
-$('#next').onclick=()=>{if(!canLeave())return;if(page===0&&f.elements.eligible.value==='No')return submit(true);if(page<N-1)show(page+1);else submit(false)};
+$('#back').onclick=()=>{let p=page-1;while(p>0&&skip(p))p--;show(p)};
+$('#next').onclick=()=>{if(!canLeave())return;if(page===0&&f.elements.eligible.value==='No')return submit(true);if(page<N-1){let p=page+1;while(p<N-1&&skip(p))p++;show(p)}else submit(false)};
 
 // ---------- review ----------
 const disp=(k,a)=>{const s=SPEC[k],v=a[k];
@@ -243,6 +247,7 @@ const disp=(k,a)=>{const s=SPEC[k],v=a[k];
  return String(v)};
 const renderReview=()=>{const a=collect(),sc=score(a),out=[];
  for(const s of S.SECTIONS){const rows=[];
+  if(s.wearableOnly&&a.wearable_user==='No'){out.push(`<h3>${esc(s.id)} / ${esc(s.title)}</h3><dl class="rev"><dt>Wearable questions</dt><dd>Skipped (no wearable in the past 14 days)</dd></dl>`);continue}
   for(const q of s.qs){
    if(q.type==='note')continue;
    if(q.type==='who5'){S.WHO5.forEach((w,i)=>rows.push([w,disp('who5_'+(i+1),a)]));rows.push(['WHO-5 score (0–100)',sc.pct===''?'— (needs all five)':sc.pct]);continue}
@@ -250,7 +255,7 @@ const renderReview=()=>{const a=collect(),sc=score(a),out=[];
    if(q.type==='wear'){for(const r of S.WEAR_ROWS){let v;if(r.hm){const h=a.w_sleep_h,m=a.w_sleep_m;v=h||m?`${h||0} h ${m||0} min`:''}else v=a['w_'+r.k]?(r.time?a['w_'+r.k]:`${a['w_'+r.k]} ${r.unit}`):'';rows.push([r.label,v||'—'])}continue}
    if(q.type==='group'){q.parts.forEach(p=>{if(p.type==='flag'||(p.show&&a[p.show.key]!==p.show.eq))return;rows.push([`${q.n}. ${p.text}`,disp(p.key,a)])});continue}
    if(q.show&&a[q.show.key]!==q.show.eq)continue;
-   rows.push([(q.n&&q.n!=='E'?q.n+'. ':'')+(q.key==='eligible'?'Eligible':q.text),disp(q.key,a)])}
+   rows.push([(q.n&&q.n!=='E'?q.n+'. ':'')+(q.key==='eligible'?'Eligible':q.key==='wearable_user'?'Used a wearable in the past 14 days':q.text),disp(q.key,a)])}
   out.push(`<h3>${esc(s.id.replace('D2','D'))} / ${esc(s.title)}</h3><dl class="rev">${rows.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`)}
  $('#rev').innerHTML=out.join('')};
 

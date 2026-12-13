@@ -29,6 +29,8 @@ function withDerived(a) {
     out.specialty = 'Cardiology';
     out.backfilled = true;
   }
+  // Before form version 7, eligibility required wearable use, so every eligible respondent used one.
+  if (!out.wearable_user && out.form_version < 7 && out.eligible === 'Yes') out.wearable_user = 'Yes';
   return out;
 }
 

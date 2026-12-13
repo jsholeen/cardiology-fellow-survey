@@ -18,8 +18,10 @@
   // 4 = wearable section asks for the last 7 days only (one value per metric),
   // 5 = PROMIS Global Health removed,
   // 6 = fewer wearable metrics (no average HR, bed/wake time, respiratory rate, active energy,
-  //     walking HR or sleep duration variability).
-  const FORM_VERSION = 6;
+  //     walking HR or sleep duration variability),
+  // 7 = open to non-wearable users: a separate wearable_user question; non-users skip
+  //     Section E and the wearable questions in Section F.
+  const FORM_VERSION = 7;
   const PNA = 'Prefer not to answer';
 
   // ---- Validated instruments (Section D, continued) ----
@@ -78,7 +80,8 @@
     {
       id: 'A', tab: 'Demographics', title: 'Demographics and baseline health',
       qs: [
-        radio('eligible', 'Eligibility. Are you 18 or older, currently a resident or fellow in an accredited U.S. graduate medical education program, and have you used a wearable in the past 14 days?', ['Yes', 'No'], { n: 'E', labels: { No: 'No (end survey)' } }),
+        radio('eligible', 'Eligibility. Are you 18 or older and currently a resident or fellow in an accredited U.S. graduate medical education program?', ['Yes', 'No'], { n: 'E', labels: { No: 'No (end survey)' } }),
+        radio('wearable_user', 'Have you used a wearable device (such as a smartwatch, fitness tracker or smart ring) in the past 14 days?', ['Yes', 'No'], { n: 'E', labels: { No: 'No (skip the wearable questions)' } }),
         group('Age and sex', [
           num('age', 'Age', 18, 80, 'years'),
           radio('sex', 'Sex', ['Female', 'Male', 'Intersex/other', PNA]),
@@ -167,7 +170,7 @@
       ],
     },
     {
-      id: 'E', tab: 'Wearable', title: 'Wearable-derived digital health',
+      id: 'E', tab: 'Wearable', title: 'Wearable-derived digital health', wearableOnly: true,
       intro: 'Use your usual app. Report the last 7 complete days (the most recent completed week). Copy the weekly average if your app shows one. Use the same week for every number. Do not estimate missing values; leave anything your app does not show blank.',
       qs: [
         group('Device and app', [
@@ -192,9 +195,9 @@
     {
       id: 'F', tab: 'Engagement', title: 'Digital health engagement',
       qs: [
-        num('wearable_months', 'How long have you used your current wearable?', 0, 240, 'months'),
-        radio('review_freq', 'How frequently do you review wearable health data?', ['Never', 'Less than weekly', 'Weekly', 'Several times/week', 'Daily']),
-        radio('habit_changed', 'Has wearable feedback changed your health habits?', ['Yes', 'No', 'Unsure']),
+        num('wearable_months', 'How long have you used your current wearable?', 0, 240, 'months', { show: { key: 'wearable_user', eq: 'Yes' } }),
+        radio('review_freq', 'How frequently do you review wearable health data?', ['Never', 'Less than weekly', 'Weekly', 'Several times/week', 'Daily'], { show: { key: 'wearable_user', eq: 'Yes' } }),
+        radio('habit_changed', 'Has wearable feedback changed your health habits?', ['Yes', 'No', 'Unsure'], { show: { key: 'wearable_user', eq: 'Yes' } }),
         check('habits', 'If yes, which habits? (select all)', ['Sleep duration/timing', 'Exercise', 'Recovery/rest', 'Stress management', 'Diet', 'Other'], { show: { key: 'habit_changed', eq: 'Yes' } }),
         radio('future_program', 'Would you participate in a future personalized wearable-guided wellness program?', ['Yes', 'No', 'Maybe']),
         check('barriers', 'Biggest barriers to maintaining your health during training (select up to three)', ['Workload/time', 'Overnight call/sleep disruption', 'Fatigue', 'Food access', 'Family obligations', 'Cost', 'Motivation', 'Other'], { max: 3 }),

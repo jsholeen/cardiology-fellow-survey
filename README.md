@@ -5,7 +5,7 @@ A national cross-sectional study using a one-time, anonymous web questionnaire f
 
 | Section | Content |
 | --- | --- |
-| A | Eligibility, demographics and baseline health (Q1–6) |
+| A | Eligibility, wearable use in the past 14 days, demographics and baseline health (Q1–6) |
 | B | Training level, specialty and year, and work environment (Q7–17) |
 | C | Lifestyle and personal habits (Q18–29) |
 | D | WHO-5, exploratory wellbeing and functioning items, and lifestyle sustainability (Q30–36) |
@@ -63,8 +63,15 @@ Each response records the version of the form it was submitted on, in `form_vers
 | 3 | BEAT-WELL, residents and fellows in any specialty |
 | 4 | Wearable section asks for the last 7 days only, one value per metric |
 | 5 | PROMIS Global Health removed |
-| 6 | Fewer wearable metrics: resting HR, HRV, time asleep, steps, active minutes, sleep efficiency, Stand Hours, VO₂ max (current) |
+| 6 | Fewer wearable metrics: resting HR, HRV, time asleep, steps, active minutes, sleep efficiency, Stand Hours, VO₂ max |
+| 7 | Open to people who don't use a wearable (current) |
 
 Responses saved before version 3 have no stored `form_version`. The export works it out from the fields they contain. Those respondents all qualified as cardiology fellows, so the export fills in `training_level = Fellow` and `specialty = Cardiology` for them and sets `backfilled = 1`. Nothing in the database is changed. Their original `fellow_year` answer (First / Second / Third / Other) is still exported, next to `training_year`. If an early respondent edits their answers, their `fellow_year` is kept.
 
 When you change questions in `public/schema.js`, increase `FORM_VERSION` there. If you remove a question that already has answers, add its key to `LEGACY` in `lib/fields.js`, so its stored answers are still exported.
+
+## Wearable users and non-users
+
+From form version 7, eligibility no longer requires a wearable. Right after the eligibility question, everyone answers `wearable_user` (Yes/No: used a wearable in the past 14 days). People who answer No skip Section E (wearable data) and Q40–43 in Section F, and answer every other question, so the two groups can be compared. Q44–46 are asked of everyone.
+
+Earlier versions only admitted wearable users, so the export fills in `wearable_user = Yes` for every eligible respondent before version 7. The admin page shows counts and mean WHO-5 for each group.
