@@ -50,7 +50,7 @@ PROMIS Global Health v1.2 was included in form versions 1–4 and removed in ver
 
 ## CSV columns
 
-One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, `completed`, then every field in `public/schema.js`, in questionnaire order. Wearable values are named `w_<metric>` (for example `w_rhr`, `w_steps`), with sleep split into `w_sleep_h` and `w_sleep_m`, and `w_bed` and `w_wake` as 24-hour HH:MM. The reporting week is `week_end`, `wear_days` and `wear_nights`. Responses from form versions 1–3 used 14-day and two-week columns (`w_<metric>_14`, `_w1`, `_w2`, plus `end_14`, `end_w1`, `end_w2`, `days_worn`, `nights_worn` out of 14). Those columns are kept at the end of the CSV, so earlier answers are still exported. Height and weight have `_unit` columns, so convert units in analysis. Multi-select answers are separated by `; `. Yes/no flags are `1`/`0`. `commute_na` marks "Not applicable", the `_dnw` flags mark "Did not work", and `worn_unsure` marks "Unsure" for days and nights worn.
+One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, `completed`, then every field in `public/schema.js`, in questionnaire order. Wearable values are named `w_<metric>` (for example `w_rhr`, `w_steps`), with sleep split into `w_sleep_h` and `w_sleep_m`. Average heart rate, bedtime and wake time, sleep respiratory rate, active energy, walking heart rate and sleep duration variability were asked in form versions 4–5 and removed in version 6; any saved answers are still exported at the end of the CSV. The reporting week is `week_end`, `wear_days` and `wear_nights`. Responses from form versions 1–3 used 14-day and two-week columns (`w_<metric>_14`, `_w1`, `_w2`, plus `end_14`, `end_w1`, `end_w2`, `days_worn`, `nights_worn` out of 14). Those columns are kept at the end of the CSV, so earlier answers are still exported. Height and weight have `_unit` columns, so convert units in analysis. Multi-select answers are separated by `; `. Yes/no flags are `1`/`0`. `commute_na` marks "Not applicable", the `_dnw` flags mark "Did not work", and `worn_unsure` marks "Unsure" for days and nights worn.
 
 ## Form versions and early responses
 
@@ -62,7 +62,8 @@ Each response records the version of the form it was submitted on, in `form_vers
 | 2 | BEAT-WELL, general cardiovascular disease fellows only |
 | 3 | BEAT-WELL, residents and fellows in any specialty |
 | 4 | Wearable section asks for the last 7 days only, one value per metric |
-| 5 | PROMIS Global Health removed (current) |
+| 5 | PROMIS Global Health removed |
+| 6 | Fewer wearable metrics: resting HR, HRV, time asleep, steps, active minutes, sleep efficiency, Stand Hours, VO₂ max (current) |
 
 Responses saved before version 3 have no stored `form_version`. The export works it out from the fields they contain. Those respondents all qualified as cardiology fellows, so the export fills in `training_level = Fellow` and `specialty = Cardiology` for them and sets `backfilled = 1`. Nothing in the database is changed. Their original `fellow_year` answer (First / Second / Third / Other) is still exported, next to `training_year`. If an early respondent edits their answers, their `fellow_year` is kept.
 

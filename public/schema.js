@@ -16,8 +16,10 @@
   // Bump when questions change, so analysis can tell which form each respondent saw.
   // 1 = cardiology-fellow pilot, 2 = BEAT-WELL cardiology fellows, 3 = residents and fellows, all specialties,
   // 4 = wearable section asks for the last 7 days only (one value per metric),
-  // 5 = PROMIS Global Health removed.
-  const FORM_VERSION = 5;
+  // 5 = PROMIS Global Health removed,
+  // 6 = fewer wearable metrics (no average HR, bed/wake time, respiratory rate, active energy,
+  //     walking HR or sleep duration variability).
+  const FORM_VERSION = 6;
   const PNA = 'Prefer not to answer';
 
   // ---- Validated instruments (Section D, continued) ----
@@ -67,15 +69,8 @@
     { k: 'sleep', label: 'Time asleep', unit: 'h:min', hm: true },
     { k: 'steps', label: 'Daily steps', unit: 'steps/day', min: 0, max: 100000 },
     { k: 'active', label: 'Daily exercise/active minutes', unit: 'min/day', min: 0, max: 1440 },
-    { k: 'avghr', label: 'Average heart rate', unit: 'bpm', min: 25, max: 220 },
-    { k: 'sleepvar', label: 'Sleep duration variability (if shown)', unit: 'min', min: 0, max: 720 },
-    { k: 'bed', label: 'Typical bedtime', unit: 'time', time: true },
-    { k: 'wake', label: 'Typical wake time', unit: 'time', time: true },
     { k: 'sleepeff', label: 'Sleep efficiency', unit: '%', min: 0, max: 100 },
-    { k: 'resp', label: 'Sleep respiratory rate', unit: 'breaths/min', min: 4, max: 40 },
-    { k: 'kcal', label: 'Daily active energy', unit: 'kcal/day', min: 0, max: 10000 },
     { k: 'stand', label: 'Daily Stand Hours (Apple Watch)', unit: 'h/day', min: 0, max: 24 },
-    { k: 'walkhr', label: 'Walking heart rate', unit: 'bpm', min: 25, max: 220 },
     { k: 'vo2', label: 'VO₂ max (latest that week)', unit: 'mL/kg/min', min: 10, max: 100 },
   ];
 
@@ -191,7 +186,6 @@
           text('hrv_label', 'HRV label'),
           radio('hrv_type', 'HRV type', ['SDNN', 'RMSSD', 'Unknown']),
           text('activity_label', 'Activity minutes label'),
-          text('sleepvar_label', 'Sleep variability label'),
         ]),
       ],
     },
