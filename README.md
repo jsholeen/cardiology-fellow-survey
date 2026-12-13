@@ -9,7 +9,7 @@ A national cross-sectional study using a one-time, anonymous web questionnaire f
 | B | Training level, specialty and year, and work environment (Q7–17) |
 | C | Lifestyle and personal habits (Q18–29) |
 | D | WHO-5, exploratory wellbeing and functioning items, and lifestyle sustainability (Q30–36) |
-| D (continued) | Validated secondary measures (PROMIS Global Health v1.2, single-item burnout) |
+| D (continued) | Single-item burnout measure |
 | E | Wearable-derived metrics: device, dates and coverage, one value per metric for the last 7 days, app labels (Q37–39) |
 | F | Digital health engagement (Q40–46) |
 
@@ -27,16 +27,11 @@ No account or login is needed to take the survey. Answers save to a Postgres dat
 | `lib/fields.js` | Server validation built from `schema.js` |
 | `lib/db.js` | Database connection. Creates the `responses` table on first use. |
 
-## Validated instruments (required before launch)
+## Burnout measure (check before launch)
 
-The protocol reserves Section D (continued) for the official **PROMIS Global Health v1.2** (10 items) and a validated **single-item burnout measure** (Dolan et al., J Gen Intern Med. 2015;30:582–587), each with its original wording, response options and scoring. Both live in the `INSTRUMENTS` array near the top of `public/schema.js`.
+Section D (continued) holds the validated **single-item burnout measure** (Dolan et al., J Gen Intern Med. 2015;30:582–587), in the `INSTRUMENTS` array near the top of `public/schema.js`. It is marked `verified: false`: check the question and all five options against the article, then set `verified: true`. The flag is a record for the study team only, and participants don't see it. Answers are stored as `1`–`5` in the `burnout` column; a score of 3 or higher is commonly classified as burnout.
 
-- **PROMIS Global Health v1.2**: added, but marked `verified: false`. The wording was entered from the published form, not copied from the official HealthMeasures PDF. Compare every item stem and response option against the PDF, correct any difference, then set `verified: true`.
-- **Single-item burnout measure** (Dolan et al.): added, also marked `verified: false`. Check the stem and all five options against the article, then set `verified: true`. It is stored as `1`–`5` in the `burnout` column; a score of 3 or higher is commonly classified as burnout.
-
-The `verified` flags are a record for the study team only; participants see no banner or warning either way.
-
-Answers are stored as the response label (for example `Very good`), or as `0`–`10` for the PROMIS pain item, one CSV column per item (`promis_global01` … `promis_global07r`). Apply the official v1.2 scoring in analysis, including the recodes for Global07r, Global08r and Global10r and the T-score tables.
+PROMIS Global Health v1.2 was included in form versions 1–4 and removed in version 5. Any answers already saved are still exported, in the `promis_global*` columns at the end of the CSV.
 
 ## Deploy on Vercel
 
@@ -66,7 +61,8 @@ Each response records the version of the form it was submitted on, in `form_vers
 | 1 | Pilot, cardiology fellows only |
 | 2 | BEAT-WELL, general cardiovascular disease fellows only |
 | 3 | BEAT-WELL, residents and fellows in any specialty |
-| 4 | Wearable section asks for the last 7 days only, one value per metric (current) |
+| 4 | Wearable section asks for the last 7 days only, one value per metric |
+| 5 | PROMIS Global Health removed (current) |
 
 Responses saved before version 3 have no stored `form_version`. The export works it out from the fields they contain. Those respondents all qualified as cardiology fellows, so the export fills in `training_level = Fellow` and `specialty = Cardiology` for them and sets `backfilled = 1`. Nothing in the database is changed. Their original `fellow_year` answer (First / Second / Third / Other) is still exported, next to `training_year`. If an early respondent edits their answers, their `fellow_year` is kept.
 
