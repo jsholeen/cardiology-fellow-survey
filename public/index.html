@@ -66,7 +66,7 @@ table.w5{width:100%;border-collapse:collapse;margin-top:8px}
 .w5 td i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);display:block}
 .w5 td input:checked+i{border:7px solid var(--acc)}
 .w5 td input:focus-visible+i{outline:2px solid var(--acc);outline-offset:3px}
-.w5 td small,.wear small.cl{display:none}
+.w5 td small{display:none}
 .ten{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;max-width:580px}
 .ten .opt span{justify-content:center;padding:8px 0;width:100%}.ten .opt{display:block}
 .ends{display:flex;justify-content:space-between;max-width:580px;font-size:14px;color:var(--mute);margin-top:4px;gap:12px}
@@ -75,8 +75,8 @@ table.wear{width:100%;border-collapse:collapse}
 .wear th,.wear td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .wear thead th{font-size:14px;color:var(--mute);font-weight:600}
 .wear td:first-child b{display:block;font-size:16px}.wear td:first-child span{color:var(--mute);font-size:14px}
-.wear input[type=number]{width:6.5em}.wear .hm input{width:3.6em}.wear .tm input{width:7.4em}
-.wear .hm,.wear .tm{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.wear input[type=number]{width:8em}.wear .hm input{width:4.5em}.wear input[type=time]{width:9em}
+.wear .hm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wear td:first-child{width:50%}
 .reserved{border:1.5px dashed var(--line);border-radius:10px;padding:16px;color:var(--mute)}
 .inst h3{font-size:18px;margin:8px 0 4px}.inst .src{font-size:13px;color:var(--mute)}
 .copy{font-size:13px;color:var(--mute);margin-top:10px}.copy a{color:inherit;overflow-wrap:anywhere}
@@ -98,11 +98,8 @@ dl.rev dt{color:var(--mute);padding-right:12px}dl.rev dd{font-weight:600;overflo
  .w5 td{border:0;padding:2px 0}.w5 td:first-child{grid-column:1/-1;width:auto;font-weight:600;padding-bottom:6px}
  .w5 td small{display:block;font-size:13px;color:var(--mute)}
  .ten{grid-template-columns:repeat(6,minmax(0,1fr))}
- .wear thead{display:none}.wear tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
- .wear td{border:0;padding:0}.wear td:first-child{grid-column:1/-1}
- .wear small.cl{display:block;font-size:13px;color:var(--mute)}
- .wear input[type=number],.wear .tm input{width:100%}.wear .hm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.wear .hm input{width:100%;padding:8px 6px}
- .wear tr.bw{grid-template-columns:1fr}
+ .wear thead{display:none}.wear tr{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+ .wear td{border:0;padding:0}.wear td:first-child{width:auto}
  dl.rev{grid-template-columns:1fr}dl.rev dt{border:0;padding-bottom:0}
 }
 @media(prefers-reduced-motion:no-preference){.trace .fg{transition:stroke-dashoffset .6s ease}}
@@ -154,11 +151,11 @@ const body=q=>{switch(q.type){
  case 'flag':return opt('checkbox',q.key,'1',q.text,`data-clears="${q.clears.join(',')}"`);
 }};
 const head=q=>`<div class="t">${q.n&&q.n!=='E'?`<b>${q.n}.</b>`:''}<span>${esc(q.text)}</span></div>`;
-const wearTable=q=>`<div class="t"><span>Copy the values for the reported period</span></div>
- <div class="scroll"><table class="wear"><thead><tr><th>${esc(q.text)}</th>${S.WEAR_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${S.WEAR_ROWS.map(r=>`<tr class="${r.times?'bw':''}"><td><b>${esc(r.label)}</b><span>${esc(r.unit)}</span></td>${S.WEAR_COLS.map(([c,cl])=>`<td><small class="cl">${cl}</small>${
-  r.hm?`<span class="hm"><input type="number" name="w_sleep_h_${c}" inputmode="numeric" aria-label="${r.label} hours, ${cl}"><span class="unit">h</span><input type="number" name="w_sleep_m_${c}" inputmode="numeric" aria-label="${r.label} minutes, ${cl}"><span class="unit">min</span></span>`
-  :r.times?`<span class="tm"><input type="time" name="w_bed_${c}" aria-label="Bedtime, ${cl}"><span class="unit">/</span><input type="time" name="w_wake_${c}" aria-label="Wake time, ${cl}"></span>`
-  :`<input type="number" name="w_${r.k}_${c}" inputmode="decimal" aria-label="${esc(r.label)}, ${cl}">`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+const wearTable=q=>`<div class="t"><span>Copy the values for the last 7 days</span></div>
+ <div class="scroll"><table class="wear"><thead><tr><th>${esc(q.text)}</th><th>Last 7 days</th></tr></thead><tbody>${S.WEAR_ROWS.map(r=>`<tr><td><b>${esc(r.label)}</b></td><td>${
+  r.hm?`<span class="hm"><input type="number" name="w_sleep_h" inputmode="numeric" aria-label="${r.label} hours"><span class="unit">h</span><input type="number" name="w_sleep_m" inputmode="numeric" aria-label="${r.label} minutes"><span class="unit">min</span></span>`
+  :r.time?`<input type="time" name="w_${r.k}" aria-label="${esc(r.label)}">`
+  :`<span class="row"><input type="number" name="w_${r.k}" inputmode="decimal" aria-label="${esc(r.label)}"><span class="unit">${esc(r.unit)}</span></span>`}</td></tr>`).join('')}</tbody></table></div>
  <p class="hint" style="margin:10px 0 0;color:var(--mute);font-size:15px">${esc(q.after)}</p>`;
 const instruments=()=>{const missing=S.REQUIRED.filter(id=>!S.INSTRUMENTS.some(x=>x.id===id));
  return S.INSTRUMENTS.map(ins=>`<div class="inst"><h3>${esc(ins.title)}</h3>${ins.note?`<p>${esc(ins.note)}</p>`:''}${ins.items.map((it,i)=>`${it.lead?`<p class="note">${esc(it.lead)}</p>`:''}<div class="q"><div class="t">${ins.items.length>1?`<b>${i+1}.</b>`:''}<span>${esc(it.text)}</span></div><div class="opts ${it.row?'':'col'}">${it.opts.map(o=>opt('radio',it.key,o.v,o.label)).join('')}</div><div class="err"></div></div>`).join('')}${ins.source?`<p class="src">${esc(ins.source)}</p>`:''}</div>`).join('')
@@ -239,7 +236,7 @@ $('#next').onclick=()=>{if(!canLeave())return;if(page===0&&f.elements.eligible.v
 
 // ---------- review ----------
 const disp=(k,a)=>{const s=SPEC[k],v=a[k];
- if(a[k+'_na'])return 'Not applicable';if(a[k+'_dnw'])return 'Did not work';if((k==='days_worn'||k==='nights_worn')&&a.worn_unsure)return 'Unsure';
+ if(a[k+'_na'])return 'Not applicable';if(a[k+'_dnw'])return 'Did not work';if((k==='wear_days'||k==='wear_nights')&&a.worn_unsure)return 'Unsure';
  if(Array.isArray(v))return v.length?v.join(', '):'—';if(s&&s.t==='bool')return v?'Yes':'—';
  if(v===''||v==null)return '—';if(s&&s.t==='unitnum')return `${v} ${a[k+'_unit']||''}`;
  if(s&&s.t==='choice'){for(const ins of S.INSTRUMENTS){const it=ins.items.find(i=>i.key===k);if(it)return it.opts.find(o=>String(o.v)===v)?.label??v}}
@@ -250,7 +247,7 @@ const renderReview=()=>{const a=collect(),sc=score(a),out=[];
    if(q.type==='note')continue;
    if(q.type==='who5'){S.WHO5.forEach((w,i)=>rows.push([w,disp('who5_'+(i+1),a)]));rows.push(['WHO-5 score (0–100)',sc.pct===''?'— (needs all five)':sc.pct]);continue}
    if(q.type==='instruments'){S.INSTRUMENTS.forEach(ins=>ins.items.forEach(it=>rows.push([it.text,disp(it.key,a)])));continue}
-   if(q.type==='wear'){for(const r of S.WEAR_ROWS){const cells=S.WEAR_COLS.map(([c,cl])=>{let v;if(r.hm){const h=a['w_sleep_h_'+c],m=a['w_sleep_m_'+c];v=h||m?`${h||0} h ${m||0} min`:''}else if(r.times){const b=a['w_bed_'+c],w=a['w_wake_'+c];v=b||w?`${b||'—'} / ${w||'—'}`:''}else v=a[`w_${r.k}_${c}`];return v?`${cl}: ${v}`:''}).filter(Boolean);if(cells.length)rows.push([r.label,cells.join(' · ')])}continue}
+   if(q.type==='wear'){for(const r of S.WEAR_ROWS){let v;if(r.hm){const h=a.w_sleep_h,m=a.w_sleep_m;v=h||m?`${h||0} h ${m||0} min`:''}else v=a['w_'+r.k]?(r.time?a['w_'+r.k]:`${a['w_'+r.k]} ${r.unit}`):'';rows.push([r.label,v||'—'])}continue}
    if(q.type==='group'){q.parts.forEach(p=>{if(p.type==='flag'||(p.show&&a[p.show.key]!==p.show.eq))return;rows.push([`${q.n}. ${p.text}`,disp(p.key,a)])});continue}
    if(q.show&&a[q.show.key]!==q.show.eq)continue;
    rows.push([(q.n&&q.n!=='E'?q.n+'. ':'')+(q.key==='eligible'?'Eligible':q.text),disp(q.key,a)])}

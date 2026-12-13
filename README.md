@@ -10,7 +10,7 @@ A national cross-sectional study using a one-time, anonymous web questionnaire f
 | C | Lifestyle and personal habits (Q18–29) |
 | D | WHO-5, exploratory wellbeing and functioning items, and lifestyle sustainability (Q30–36) |
 | D (continued) | Validated secondary measures (PROMIS Global Health v1.2, single-item burnout) |
-| E | Wearable-derived metrics: device, dates and coverage, a 14-metric table (14 days / week 1 / week 2), app labels (Q37–39) |
+| E | Wearable-derived metrics: device, dates and coverage, one value per metric for the last 7 days, app labels (Q37–39) |
 | F | Digital health engagement (Q40–46) |
 
 No account or login is needed to take the survey. Answers save to a Postgres database. The study team sees them at `/admin` (password protected) and can download a CSV.
@@ -55,7 +55,7 @@ Answers are stored as the response label (for example `Very good`), or as `0`–
 
 ## CSV columns
 
-One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, `completed`, then every field in `public/schema.js`, in questionnaire order. Wearable table cells are named `w_<metric>_<column>`, where the column is `14`, `w1` or `w2` (for example `w_rhr_14`, `w_steps_w1`). Sleep is split into `w_sleep_h_*` and `w_sleep_m_*`, and bedtime and wake time into `w_bed_*` and `w_wake_*` (24-hour HH:MM). Height and weight have `_unit` columns, so convert units in analysis. Multi-select answers are separated by `; `. Yes/no flags are `1`/`0`. `commute_na` marks "Not applicable", the `_dnw` flags mark "Did not work", and `worn_unsure` marks "Unsure" for days and nights worn.
+One row per respondent: `respondent` (R001…), `submitted_at`, `updated_at`, `edits`, `completed`, then every field in `public/schema.js`, in questionnaire order. Wearable values are named `w_<metric>` (for example `w_rhr`, `w_steps`), with sleep split into `w_sleep_h` and `w_sleep_m`, and `w_bed` and `w_wake` as 24-hour HH:MM. The reporting week is `week_end`, `wear_days` and `wear_nights`. Responses from form versions 1–3 used 14-day and two-week columns (`w_<metric>_14`, `_w1`, `_w2`, plus `end_14`, `end_w1`, `end_w2`, `days_worn`, `nights_worn` out of 14). Those columns are kept at the end of the CSV, so earlier answers are still exported. Height and weight have `_unit` columns, so convert units in analysis. Multi-select answers are separated by `; `. Yes/no flags are `1`/`0`. `commute_na` marks "Not applicable", the `_dnw` flags mark "Did not work", and `worn_unsure` marks "Unsure" for days and nights worn.
 
 ## Form versions and early responses
 
@@ -65,7 +65,8 @@ Each response records the version of the form it was submitted on, in `form_vers
 | --- | --- |
 | 1 | Pilot, cardiology fellows only |
 | 2 | BEAT-WELL, general cardiovascular disease fellows only |
-| 3 | BEAT-WELL, residents and fellows in any specialty (current) |
+| 3 | BEAT-WELL, residents and fellows in any specialty |
+| 4 | Wearable section asks for the last 7 days only, one value per metric (current) |
 
 Responses saved before version 3 have no stored `form_version`. The export works it out from the fields they contain. Those respondents all qualified as cardiology fellows, so the export fills in `training_level = Fellow` and `specialty = Cardiology` for them and sets `backfilled = 1`. Nothing in the database is changed. Their original `fellow_year` answer (First / Second / Third / Other) is still exported, next to `training_year`. If an early respondent edits their answers, their `fellow_year` is kept.
 

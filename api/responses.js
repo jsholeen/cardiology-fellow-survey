@@ -12,7 +12,10 @@ function authorized(req) {
 }
 
 const COLS = ['respondent', 'submitted_at', 'updated_at', 'edits', 'backfilled', ...KEYS];
-for (const l of LEGACY) COLS.splice(COLS.indexOf(l.after) + 1, 0, l.key);
+for (const l of LEGACY) {
+  if (l.after) COLS.splice(COLS.indexOf(l.after) + 1, 0, l.key);
+  else COLS.push(l.key);
+}
 
 // Responses saved before form version 3 came only from cardiology fellows (the eligibility
 // question said so), so their training level and specialty are filled in for export.

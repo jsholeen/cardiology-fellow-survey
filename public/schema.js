@@ -14,8 +14,9 @@
   const YN = ['Yes', 'No'];
   const SPECIALTIES = ['Anesthesiology', 'Cardiology', 'Dermatology', 'Emergency medicine', 'Endocrinology', 'Family medicine', 'Gastroenterology', 'General surgery', 'Hematology/oncology', 'Infectious disease', 'Internal medicine', 'Nephrology', 'Neurology', 'Neurosurgery', 'Obstetrics and gynecology', 'Ophthalmology', 'Orthopaedic surgery', 'Otolaryngology', 'Pathology', 'Pediatrics', 'Physical medicine and rehabilitation', 'Psychiatry', 'Pulmonary/critical care', 'Radiation oncology', 'Radiology', 'Rheumatology', 'Surgical subspecialty', 'Urology', 'Other (please specify)'];
   // Bump when questions change, so analysis can tell which form each respondent saw.
-  // 1 = cardiology-fellow pilot, 2 = BEAT-WELL cardiology fellows, 3 = residents and fellows, all specialties.
-  const FORM_VERSION = 3;
+  // 1 = cardiology-fellow pilot, 2 = BEAT-WELL cardiology fellows, 3 = residents and fellows, all specialties,
+  // 4 = wearable section asks for the last 7 days only (one value per metric).
+  const FORM_VERSION = 4;
   const PNA = 'Prefer not to answer';
 
   // ---- Validated instruments (Section D, continued) ----
@@ -85,8 +86,7 @@
     'My daily life has been filled with things that interest me',
   ];
 
-  // Wearable table rows. Every row has a 14-day column and two weekly columns.
-  const WEAR_COLS = [['14', '14 days'], ['w1', 'Week 1'], ['w2', 'Week 2']];
+  // Wearable table rows: one value per metric, for the last 7 complete days.
   const WEAR_ROWS = [
     { k: 'rhr', label: 'Resting heart rate', unit: 'bpm', min: 25, max: 150 },
     { k: 'hrv', label: 'Heart rate variability', unit: 'ms', min: 1, max: 400 },
@@ -95,13 +95,14 @@
     { k: 'active', label: 'Daily exercise/active minutes', unit: 'min/day', min: 0, max: 1440 },
     { k: 'avghr', label: 'Average heart rate', unit: 'bpm', min: 25, max: 220 },
     { k: 'sleepvar', label: 'Sleep duration variability (if shown)', unit: 'min', min: 0, max: 720 },
-    { k: 'bedwake', label: 'Typical bedtime / wake time', unit: 'time/time', times: true },
+    { k: 'bed', label: 'Typical bedtime', unit: 'time', time: true },
+    { k: 'wake', label: 'Typical wake time', unit: 'time', time: true },
     { k: 'sleepeff', label: 'Sleep efficiency', unit: '%', min: 0, max: 100 },
     { k: 'resp', label: 'Sleep respiratory rate', unit: 'breaths/min', min: 4, max: 40 },
     { k: 'kcal', label: 'Daily active energy', unit: 'kcal/day', min: 0, max: 10000 },
     { k: 'stand', label: 'Daily Stand Hours (Apple Watch)', unit: 'h/day', min: 0, max: 24 },
     { k: 'walkhr', label: 'Walking heart rate', unit: 'bpm', min: 25, max: 220 },
-    { k: 'vo2', label: 'VO₂ max (latest in period)', unit: 'mL/kg/min', min: 10, max: 100 },
+    { k: 'vo2', label: 'VO₂ max (latest that week)', unit: 'mL/kg/min', min: 10, max: 100 },
   ];
 
   const SECTIONS = [
@@ -198,22 +199,20 @@
     },
     {
       id: 'E', tab: 'Wearable', title: 'Wearable-derived digital health',
-      intro: 'Use your usual app. Report the last 14 complete days where available. If only weekly views are available, copy the two most recent completed weeks separately. Do not estimate missing values. If only one week is available, complete that column and leave the other blank.',
+      intro: 'Use your usual app. Report the last 7 complete days (the most recent completed week). Copy the weekly average if your app shows one. Use the same week for every number. Do not estimate missing values; leave anything your app does not show blank.',
       qs: [
         group('Device and app', [
           radio('device', 'Device', ['Apple Watch', 'Garmin', 'Fitbit/Pixel Watch', 'Samsung', 'Oura', 'WHOOP', 'Other']),
           text('device_model', 'Model'),
           text('device_app', 'App'),
         ]),
-        group('Reporting dates and coverage', [
-          { type: 'date', key: 'end_14', text: '14-day end date' },
-          { type: 'date', key: 'end_w1', text: 'OR week 1 end' },
-          { type: 'date', key: 'end_w2', text: 'Week 2 end' },
-          num('days_worn', 'Days worn (for reported period)', 0, 14, 'days'),
-          num('nights_worn', 'Nights worn (for reported period)', 0, 14, 'nights'),
-          { type: 'flag', key: 'worn_unsure', text: 'Unsure', clears: ['days_worn', 'nights_worn'] },
+        group('Reporting week and coverage', [
+          { type: 'date', key: 'week_end', text: 'Last date of the week you are reporting' },
+          num('wear_days', 'Days worn that week', 0, 7, '/ 7 days'),
+          num('wear_nights', 'Nights worn that week', 0, 7, '/ 7 nights'),
+          { type: 'flag', key: 'worn_unsure', text: 'Unsure', clears: ['wear_days', 'wear_nights'] },
         ]),
-        { type: 'wear', text: 'Metric (average unless noted)', after: 'Leave unavailable values blank. Use time asleep, not time in bed. Do not convert proprietary recovery scores to HRV. Stand Hours are not total time upright.' },
+        { type: 'wear', text: 'Metric (average for the week unless noted)', after: 'Leave unavailable values blank. Use time asleep, not time in bed. Do not convert proprietary recovery scores to HRV. Stand Hours are not total time upright.' },
         group('Exact app labels (if available)', [
           text('hrv_label', 'HRV label'),
           radio('hrv_type', 'HRV type', ['SDNN', 'RMSSD', 'Unknown']),
@@ -274,22 +273,19 @@
       else if (q.type === 'who5') WHO5.forEach((w, i) => out.push({ key: 'who5_' + (i + 1), t: 'num', min: 0, max: 5, int: true, label: 'WHO-5: ' + w }));
       else if (q.type === 'instruments') INSTRUMENTS.forEach(ins => ins.items.forEach(it => out.push({ key: it.key, t: 'choice', values: it.opts.map(o => String(o.v)), label: ins.title + ': ' + it.text })));
       else if (q.type === 'wear') {
-        for (const r of WEAR_ROWS) for (const [c, cl] of WEAR_COLS) {
-          const L = `${r.label} (${cl})`;
+        for (const r of WEAR_ROWS) {
           if (r.hm) {
-            out.push({ key: `w_sleep_h_${c}`, t: 'num', min: 0, max: 16, int: true, label: L + ' hours' });
-            out.push({ key: `w_sleep_m_${c}`, t: 'num', min: 0, max: 59, int: true, label: L + ' minutes' });
-          } else if (r.times) {
-            out.push({ key: `w_bed_${c}`, t: 'time', label: `Typical bedtime (${cl})` });
-            out.push({ key: `w_wake_${c}`, t: 'time', label: `Typical wake time (${cl})` });
-          } else out.push({ key: `w_${r.k}_${c}`, t: 'num', min: r.min, max: r.max, int: false, label: `${L}, ${r.unit}` });
+            out.push({ key: 'w_sleep_h', t: 'num', min: 0, max: 16, int: true, label: r.label + ' hours' });
+            out.push({ key: 'w_sleep_m', t: 'num', min: 0, max: 59, int: true, label: r.label + ' minutes' });
+          } else if (r.time) out.push({ key: 'w_' + r.k, t: 'time', label: r.label });
+          else out.push({ key: 'w_' + r.k, t: 'num', min: r.min, max: r.max, int: false, label: `${r.label}, ${r.unit}` });
         }
       } else add(q, q.text);
     }
     return out;
   }
 
-  const S = { FORM_VERSION, SECTIONS, WHO5, WEAR_ROWS, WEAR_COLS, INSTRUMENTS, REQUIRED, ready, fields, version: 2 };
+  const S = { FORM_VERSION, SECTIONS, WHO5, WEAR_ROWS, INSTRUMENTS, REQUIRED, ready, fields, version: 2 };
   if (typeof module === 'object' && module.exports) module.exports = S;
   else root.SURVEY = S;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
